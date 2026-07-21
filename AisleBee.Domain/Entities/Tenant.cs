@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace AisleBee.Domain.Entities;
+﻿namespace AisleBee.Domain.Entities;
 
 public class Tenant
 {

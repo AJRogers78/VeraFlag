@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using AisleBee.Infrastructure.Data;
 using AisleBee.Domain.Entities;
@@ -48,11 +48,11 @@ public class ProductsController(AisleBeeDbContext context) : ControllerBase
     {
         // If a user guesses an ID belonging to another tenant, this returns null
         // because the global filter prevents records from being found.
-        var product = await _context.Products.FindAsync(id);
+        Product? product = await _context.Products.FirstOrDefaultAsync(p => p.Id == id);
 
         if (product == null)
         {
-            return NotFound(new { Message = "Product not found." });
+            return NotFound(new ApiErrorResponse { Status = false, Message = "Product not found." });
         }
 
         var response = new ProductResponse

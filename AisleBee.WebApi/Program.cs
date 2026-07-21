@@ -14,7 +14,8 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ITenantProvider, HttpContextTenantProvider>();
 
 // Configure PostgreSQLConnection
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("Connection String 'DefaultConnection' was not found.");
 builder.Services.AddDbContext<AisleBeeDbContext>((sp, options) => {
     options.UseNpgsql(connectionString);
 });
