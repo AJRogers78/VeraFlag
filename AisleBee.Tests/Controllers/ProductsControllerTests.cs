@@ -28,9 +28,9 @@ public class ProductsControllerTests
             .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
             .Options;
 
-        AisleBeeDbContext context = new AisleBeeDbContext(options, tenantProviderMock.Object);
+        AisleBeeDbContext context = new(options, tenantProviderMock.Object);
 
-        Product product1 = new Product
+        Product product1 = new()
         {
             Id = Guid.NewGuid(),
             TenantId = activeTenantId,
@@ -41,7 +41,7 @@ public class ProductsControllerTests
             StockQuantity = 10
         };
 
-        Product product2 = new Product
+        Product product2 = new()
         {
             Id = Guid.NewGuid(),
             TenantId = activeTenantId,
@@ -55,7 +55,7 @@ public class ProductsControllerTests
         await context.Products.AddRangeAsync(product1, product2);
         await context.SaveChangesWithoutGuardAsync();
 
-        ProductsController controller = new ProductsController(context);
+        ProductsController controller = new(context);
 
         // Act
         IActionResult actionResult = await controller.GetAllProducts();
@@ -66,7 +66,7 @@ public class ProductsControllerTests
         Assert.NotNull(responsePayload.Payload);
         List<ProductResponse> products = responsePayload.Payload;
         Assert.Equal(2, products.Count);
-        Assert.All(products, (ProductResponse p) => Assert.True(p.Id == product1.Id || p.Id == product2.Id));
+        Assert.All(products, p => Assert.True(p.Id == product1.Id || p.Id == product2.Id));
     }
 
     [Fact]
@@ -76,16 +76,16 @@ public class ProductsControllerTests
         Guid tenantAId = Guid.NewGuid();
         Guid tenantBId = Guid.NewGuid();
 
-        Mock<ITenantProvider> tenantProviderMock = new Mock<ITenantProvider>();
+        Mock<ITenantProvider> tenantProviderMock = new();
         tenantProviderMock.Setup(tp => tp.GetTenantId()).Returns(tenantAId);
 
         DbContextOptions<AisleBeeDbContext> options = new DbContextOptionsBuilder<AisleBeeDbContext>()
             .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
             .Options;
 
-        AisleBeeDbContext context = new AisleBeeDbContext(options, tenantProviderMock.Object);
+        AisleBeeDbContext context = new(options, tenantProviderMock.Object);
 
-        Product tenantAProduct = new Product
+        Product tenantAProduct = new()
         {
             Id = Guid.NewGuid(),
             TenantId = tenantAId,
@@ -96,7 +96,7 @@ public class ProductsControllerTests
             StockQuantity = 5
         };
 
-        Product tenantBProduct = new Product
+        Product tenantBProduct = new()
         {
             Id = Guid.NewGuid(),
             TenantId = tenantBId,
@@ -110,7 +110,7 @@ public class ProductsControllerTests
         await context.Products.AddRangeAsync(tenantAProduct, tenantBProduct);
         await context.SaveChangesWithoutGuardAsync();
 
-        ProductsController controller = new ProductsController(context);
+        ProductsController controller = new(context);
 
         // Act
         IActionResult actionResult = await controller.GetAllProducts();
@@ -123,7 +123,7 @@ public class ProductsControllerTests
 
         Assert.Single(products);
         Assert.Equal(tenantAProduct.Id, products[0].Id);
-        Assert.DoesNotContain(products, (ProductResponse p) => p.Id == tenantBProduct.Id);
+        Assert.DoesNotContain(products, p => p.Id == tenantBProduct.Id);
     }
 
     [Fact]
@@ -133,16 +133,16 @@ public class ProductsControllerTests
         Guid tenantAId = Guid.NewGuid();
         Guid tenantBId = Guid.NewGuid();
 
-        Mock<ITenantProvider> tenantProviderMock = new Mock<ITenantProvider>();
+        Mock<ITenantProvider> tenantProviderMock = new();
         tenantProviderMock.Setup(tp => tp.GetTenantId()).Returns(tenantAId);
 
         DbContextOptions<AisleBeeDbContext> options = new DbContextOptionsBuilder<AisleBeeDbContext>()
             .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
             .Options;
 
-        AisleBeeDbContext context = new AisleBeeDbContext(options, tenantProviderMock.Object);
+        AisleBeeDbContext context = new(options, tenantProviderMock.Object);
 
-        Product tenantBProduct = new Product
+        Product tenantBProduct = new()
         {
             Id = Guid.NewGuid(),
             TenantId = tenantBId,
@@ -156,7 +156,7 @@ public class ProductsControllerTests
         await context.Products.AddAsync(tenantBProduct);
         await context.SaveChangesWithoutGuardAsync();
 
-        ProductsController controller = new ProductsController(context);
+        ProductsController controller = new(context);
 
         // Act
         IActionResult actionResult = await controller.GetProductById(tenantBProduct.Id);
@@ -172,18 +172,19 @@ public class ProductsControllerTests
     public async Task CreateProduct_ThrowsTenantContextMissingException_WhenTenantContextIsNull()
     {
         // Arrange
-        Mock<ITenantProvider> tenantProviderMock = new Mock<ITenantProvider>();
+        Mock<ITenantProvider> tenantProviderMock = new();
         tenantProviderMock.Setup(tp => tp.GetTenantId()).Returns((Guid?)null);
 
         DbContextOptions<AisleBeeDbContext> options = new DbContextOptionsBuilder<AisleBeeDbContext>()
             .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
             .Options;
 
-        AisleBeeDbContext context = new AisleBeeDbContext(options, tenantProviderMock.Object);
+        AisleBeeDbContext context = new(options, tenantProviderMock.Object);
 
-        ProductsController controller = new ProductsController(context);
+        ProductsController controller = new(context);
 
-        CreateProductRequest requestPayload = new CreateProductRequest
+        CreateProductRequest requestPayload = new()
+
         {
             Name = "Orphaned Product",
             Sku = "ORPH-123",
@@ -197,5 +198,72 @@ public class ProductsControllerTests
         {
             await controller.CreateProduct(requestPayload);
         });
+    }
+
+    [Fact]
+    public async Task CreateProduct_WithComponents_ReturnsCreated_WithMappedComponentsAndTenantId()
+    {
+        // Arrange
+        Guid activeTenantId = Guid.NewGuid();
+        Mock<ITenantProvider> tenantProviderMock = new();
+        tenantProviderMock.Setup(tp => tp.GetTenantId()).Returns(activeTenantId);
+
+        DbContextOptions<AisleBeeDbContext> options = new DbContextOptionsBuilder<AisleBeeDbContext>()
+            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .Options;
+
+        AisleBeeDbContext context = new(options, tenantProviderMock.Object);
+
+        ProductsController controller = new(context);
+
+        CreateProductRequest requestPayload = new()
+
+        {
+            Name = "Custom Oak Desk",
+            Sku = "DSK-OAK-01",
+            PriceInCents = 120000,
+            CostInCents = 45000,
+            StockQuantity = 5,
+            Components =
+            [
+                new CreateProductComponentRequest
+                {
+                    ComponentType = "RawMaterial",
+                    Name = "Oak Wood Plank",
+                    CostInCents = 15000,
+                    Quantity = 4.0m,
+                    ScrapFactor = 0.05m
+                },
+                new CreateProductComponentRequest
+                {
+                    ComponentType = "Hardware",
+                    Name = "Steel Desk Legs",
+                    CostInCents = 20000,
+                    Quantity = 2.0m,
+                    ScrapFactor = 0.0m
+                }
+            ]
+        };
+
+        // Act
+        IActionResult actionResult = await controller.CreateProduct(requestPayload);
+
+        // Assert
+        CreatedAtActionResult createdResult = Assert.IsType<CreatedAtActionResult>(actionResult);
+        ApiResponse<ProductResponse> responsePayload = Assert.IsType<ApiResponse<ProductResponse>>(createdResult.Value);
+        Assert.NotNull(responsePayload.Payload);
+
+        ProductResponse product = responsePayload.Payload;
+        Assert.Equal("Custom Oak Desk", product.Name);
+        Assert.Equal(2, product.Components.Count);
+        Assert.Equal("Oak Wood Plank", product.Components[0].Name);
+        Assert.Equal(15000, product.Components[0].CostInCents);
+        Assert.Equal(0.05m, product.Components[0].ScrapFactor);
+
+        // Verify entity persisted in database has active TenantId auto-injected
+        Product? dbProduct = await context.Products.Include(p => p.Components).FirstOrDefaultAsync(p => p.Id == product.Id);
+        Assert.NotNull(dbProduct);
+        Assert.Equal(activeTenantId, dbProduct.TenantId);
+        Assert.All(dbProduct.Components, c => Assert.Equal(activeTenantId, c.TenantId));
     }
 }

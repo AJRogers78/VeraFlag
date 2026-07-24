@@ -4,9 +4,9 @@ using AisleBee.Infrastructure.Data;
 using AisleBee.Domain.Entities;
 using AisleBee.WebApi.DTOs;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using System.IdentityModel.Tokens.Jwt;
 
 namespace AisleBee.WebApi.Controllers;
 
@@ -18,13 +18,14 @@ public class ProductsController(AisleBeeDbContext context) : ControllerBase
 
     // =====================================================
     // GET: api/products
-    // Retrives all Products for the authenticated tenant.
+    // Retrieves all Products for the authenticated tenant.
     // =====================================================
     [HttpGet]
     public async Task<IActionResult> GetAllProducts()
     {
         // The EF Core Global Query filter applies the WHERE Clause automatically based on the API key
-        var products = await _context.Products
+        List<ProductResponse> products = await _context.Products
+            .Include(p => p.Components)
             .Select(p => new ProductResponse
             {
                 Id = p.Id,
@@ -32,7 +33,18 @@ public class ProductsController(AisleBeeDbContext context) : ControllerBase
                 Sku = p.Sku,
                 PriceInCents = p.PriceInCents,
                 CostInCents = p.CostInCents,
-                StockQuantity = p.StockQuantity
+                StockQuantity = p.StockQuantity,
+                Components = p.Components.Select(c => new ProductComponentResponse
+                {
+                    Id = c.Id,
+                    ParentProductId = c.ParentProductId,
+                    ComponentProductId = c.ComponentProductId,
+                    ComponentType = c.ComponentType,
+                    Name = c.Name,
+                    CostInCents = c.CostInCents,
+                    Quantity = c.Quantity,
+                    ScrapFactor = c.ScrapFactor
+                }).ToList()
             })
             .ToListAsync();
 
@@ -48,21 +60,35 @@ public class ProductsController(AisleBeeDbContext context) : ControllerBase
     {
         // If a user guesses an ID belonging to another tenant, this returns null
         // because the global filter prevents records from being found.
-        Product? product = await _context.Products.FirstOrDefaultAsync(p => p.Id == id);
+        Product? product = await _context.Products
+            .Include(p => p.Components)
+            .FirstOrDefaultAsync(p => p.Id == id);
 
-        if (product == null)
+        if (product is null)
         {
             return NotFound(new ApiErrorResponse { Status = false, Message = "Product not found." });
         }
 
-        var response = new ProductResponse
+        ProductResponse response = new()
+
         {
             Id = product.Id,
             Name = product.Name,
             Sku = product.Sku,
             PriceInCents = product.PriceInCents,
             CostInCents = product.CostInCents,
-            StockQuantity = product.StockQuantity
+            StockQuantity = product.StockQuantity,
+            Components = [.. product.Components.Select(c => new ProductComponentResponse
+            {
+                Id = c.Id,
+                ParentProductId = c.ParentProductId,
+                ComponentProductId = c.ComponentProductId,
+                ComponentType = c.ComponentType,
+                Name = c.Name,
+                CostInCents = c.CostInCents,
+                Quantity = c.Quantity,
+                ScrapFactor = c.ScrapFactor
+            })]
         };
 
         return Ok(new ApiResponse<ProductResponse> { Payload = response });
@@ -76,7 +102,8 @@ public class ProductsController(AisleBeeDbContext context) : ControllerBase
     public async Task<IActionResult> CreateProduct([FromBody] CreateProductRequest req)
     {
         // Map the safe DTO to our secure database entity
-        var newProduct = new Product
+        Product newProduct = new()
+
         {
             Id = Guid.NewGuid(),
             Name = req.Name,
@@ -86,17 +113,46 @@ public class ProductsController(AisleBeeDbContext context) : ControllerBase
             StockQuantity = req.StockQuantity
         };
 
-        await _context.Products.AddAsync(newProduct);
-        await _context.SaveChangesAsync(); // This triggers the guard, injecting the TenantId
+        foreach (CreateProductComponentRequest compReq in req.Components)
+        {
+            ProductComponent component = new()
 
-        var responsePayload = new ProductResponse
+            {
+                Id = Guid.NewGuid(),
+                ParentProductId = newProduct.Id,
+                ComponentProductId = compReq.ComponentProductId,
+                ComponentType = compReq.ComponentType,
+                Name = compReq.Name,
+                CostInCents = compReq.CostInCents,
+                Quantity = compReq.Quantity,
+                ScrapFactor = compReq.ScrapFactor
+            };
+
+            newProduct.Components.Add(component);
+        }
+
+        await _context.Products.AddAsync(newProduct);
+        await _context.SaveChangesAsync(); // This triggers the guard, injecting the TenantId on product and components
+
+        ProductResponse responsePayload = new()
         {
             Id = newProduct.Id,
             Name = newProduct.Name,
             Sku = newProduct.Sku,
             PriceInCents = newProduct.PriceInCents,
             CostInCents = newProduct.CostInCents,
-            StockQuantity = newProduct.StockQuantity
+            StockQuantity = newProduct.StockQuantity,
+            Components = [.. newProduct.Components.Select(c => new ProductComponentResponse
+            {
+                Id = c.Id,
+                ParentProductId = c.ParentProductId,
+                ComponentProductId = c.ComponentProductId,
+                ComponentType = c.ComponentType,
+                Name = c.Name,
+                CostInCents = c.CostInCents,
+                Quantity = c.Quantity,
+                ScrapFactor = c.ScrapFactor
+            })]
         };
 
         // Return a 201 Created Response with the URL to fetch the new resource

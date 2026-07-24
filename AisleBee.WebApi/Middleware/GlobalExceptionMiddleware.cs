@@ -1,15 +1,16 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using AisleBee.Domain.Exceptions;
 using AisleBee.WebApi.DTOs;
 using System;
 using System.Text.Json;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace AisleBee.WebApi.Middleware;
 public class GlobalExceptionMiddleware(RequestDelegate next, ILogger<GlobalExceptionMiddleware> logger)
 {
+    private static readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web);
+
     private readonly RequestDelegate _next = next;
     private readonly ILogger<GlobalExceptionMiddleware> _logger = logger;
 
@@ -40,12 +41,11 @@ public class GlobalExceptionMiddleware(RequestDelegate next, ILogger<GlobalExcep
         httpContext.Response.ContentType = "application/json";
         httpContext.Response.StatusCode = statusCode;
 
-        var errorResponse = new ApiErrorResponse
+        ApiErrorResponse errorResponse = new()
         {
             Message = clientMessage
         };
 
-        var jsonOptions = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
-        return httpContext.Response.WriteAsync(JsonSerializer.Serialize(errorResponse, jsonOptions));
+        return httpContext.Response.WriteAsync(JsonSerializer.Serialize(errorResponse, _jsonOptions));
     }
 }

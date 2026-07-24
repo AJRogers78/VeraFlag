@@ -148,6 +148,49 @@ namespace AisleBee.Infrastructure.Migrations
                     b.ToTable("Products");
                 });
 
+            modelBuilder.Entity("AisleBee.Domain.Entities.ProductComponent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ComponentProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ComponentType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<long>("CostInCents")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("ParentProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("ScrapFactor")
+                        .HasColumnType("numeric");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ComponentProductId");
+
+                    b.HasIndex("ParentProductId");
+
+                    b.HasIndex("TenantId", "ParentProductId");
+
+                    b.ToTable("ProductComponents");
+                });
+
             modelBuilder.Entity("AisleBee.Domain.Entities.Tenant", b =>
                 {
                     b.Property<Guid>("Id")
@@ -191,9 +234,32 @@ namespace AisleBee.Infrastructure.Migrations
                         .HasForeignKey("OrderId");
                 });
 
+            modelBuilder.Entity("AisleBee.Domain.Entities.ProductComponent", b =>
+                {
+                    b.HasOne("AisleBee.Domain.Entities.Product", "ComponentProduct")
+                        .WithMany()
+                        .HasForeignKey("ComponentProductId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("AisleBee.Domain.Entities.Product", "ParentProduct")
+                        .WithMany("Components")
+                        .HasForeignKey("ParentProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ComponentProduct");
+
+                    b.Navigation("ParentProduct");
+                });
+
             modelBuilder.Entity("AisleBee.Domain.Entities.Order", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("AisleBee.Domain.Entities.Product", b =>
+                {
+                    b.Navigation("Components");
                 });
 
             modelBuilder.Entity("AisleBee.Domain.Entities.Tenant", b =>

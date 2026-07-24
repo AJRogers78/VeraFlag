@@ -31,10 +31,10 @@ public class SeedController(AisleBeeDbContext context) : ControllerBase
         var sampleCraftTenantId = Guid.NewGuid(); // Simulated local startup tenant
 
         // generate a secure, human-readable API key for dev environment
-        string rawDevApiKey = $"ab_live_{Guid.NewGuid().ToString("N")}";
+        string rawDevApiKey = $"ab_live_{Guid.NewGuid():N}";
         string hashedDevApiKey = ComputeSha256Hash(rawDevApiKey);
 
-        string rawSampleApiKey = $"ab_live_{Guid.NewGuid().ToString("N")}";
+        string rawSampleApiKey = $"ab_live_{Guid.NewGuid():N}";
         string hashedSampleApiKey = ComputeSha256Hash(rawSampleApiKey);
 
         // Build seeded records
@@ -105,9 +105,9 @@ public class SeedController(AisleBeeDbContext context) : ControllerBase
     {
         byte[] bytes = SHA256.HashData(Encoding.UTF8.GetBytes(rawData));
         StringBuilder builder = new();
-        for (int i = 0; i < bytes.Length; i++)
+        foreach (byte b in bytes)
         {
-            builder.Append(bytes[i].ToString("x2"));
+            builder.Append(b.ToString("X2"));
         }
         return builder.ToString();
     }

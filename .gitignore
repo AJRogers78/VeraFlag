@@ -365,3 +365,4 @@ FodyWeavers.xsd
 appsettings.json.*
 /AisleBee.WebApi/appsettings.json
 /AisleBee.WebApi/appsettings.Development.json
+/AisleBee.Infrastructure/Migrations

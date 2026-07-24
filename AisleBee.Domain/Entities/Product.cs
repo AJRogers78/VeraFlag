@@ -1,4 +1,4 @@
-﻿using AisleBee.Domain.Interfaces;
+using AisleBee.Domain.Interfaces;
 
 namespace AisleBee.Domain.Entities;
 
@@ -11,4 +11,5 @@ public class Product : ITenantEntity
     public long PriceInCents { get; set; } // Used for retail math
     public long CostInCents { get; set; } // Crucial for tracking profit margins automatically
     public int StockQuantity { get; set; }
+    public List<ProductComponent> Components { get; set; } = [];
 }
