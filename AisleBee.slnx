@@ -1,6 +1,0 @@
-<Solution>
-  <Project Path="AisleBee.Domain/AisleBee.Domain.csproj" />
-  <Project Path="AisleBee.Infrastructure/AisleBee.Infrastructure.csproj" />
-  <Project Path="AisleBee.WebApi/AisleBee.WebApi.csproj" />
-  <Project Path="AisleBee.Tests/AisleBee.Tests.csproj" />
-</Solution>

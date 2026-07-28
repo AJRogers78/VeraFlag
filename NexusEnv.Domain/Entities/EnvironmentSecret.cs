@@ -1,0 +1,20 @@
+using NexusEnv.Domain.Interfaces;
+
+namespace NexusEnv.Domain.Entities;
+
+public class EnvironmentSecret : ITenantEntity
+{
+    public Guid Id { get; set; }
+    public Guid TenantId { get; set; }
+    public Tenant? Tenant { get; set; }
+
+    public Guid EnvironmentId { get; set; }
+    public ProjectEnvironment? Environment { get; set; }
+
+    public string Key { get; set; } = string.Empty; // e.g., "DATABASE_URL" or "STRIPE_SECRET_KEY"
+    public string EncryptedValue { get; set; } = string.Empty; // Encrypted ciphertext
+    public int Version { get; set; } = 1;
+
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+}
