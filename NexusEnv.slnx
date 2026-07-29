@@ -1,6 +1,0 @@
-<Solution>
-  <Project Path="NexusEnv.Domain/NexusEnv.Domain.csproj" />
-  <Project Path="NexusEnv.Infrastructure/NexusEnv.Infrastructure.csproj" />
-  <Project Path="NexusEnv.WebApi/NexusEnv.WebApi.csproj" />
-  <Project Path="NexusEnv.Tests/NexusEnv.Tests.csproj" />
-</Solution>
