@@ -143,13 +143,19 @@ public class ProjectsController(ToggleVaultDbContext dbContext) : ControllerBase
         // Handle Environments (Add new environment if passed)
         if (req.Environments is not null && req.Environments.Count > 0)
         {
-            foreach (ProjectEnvironmentDto envDto in req.Environments)
+            foreach (UpdateProjectEnvironmentDto envDto in req.Environments)
             {
                 string cleanSlug = envDto.Slug.ToLowerInvariant().Trim();
 
-                // Check if environment exists on this project to prevent duplicates
-                bool exists = project.Environments.Any(e => e.Slug.Equals(cleanSlug, StringComparison.OrdinalIgnoreCase));
-                if (!exists)
+                // Find existing environment by Slug
+                ProjectEnvironment? existingEnv = project.Environments
+                    .FirstOrDefault(e => e.Slug.Equals(cleanSlug, StringComparison.OrdinalIgnoreCase));
+
+                if (existingEnv is not null)
+                {
+                    existingEnv.Name = envDto.Name;
+                }
+                else
                 {
                     ProjectEnvironment newEnv = new()
                     {
@@ -169,11 +175,25 @@ public class ProjectsController(ToggleVaultDbContext dbContext) : ControllerBase
         // Handle Feature Flags (Add new flags if passed)
         if (req.FeatureFlags is not null && req.FeatureFlags.Count > 0)
         {
-            foreach (CreateFeatureFlagDto flagDto in req.FeatureFlags)
+            foreach (UpdateFeatureFlagDto flagDto in req.FeatureFlags)
             {
-                bool exists = project.FeatureFlags.Any(f => f.Key.Equals(flagDto.Key, StringComparison.OrdinalIgnoreCase));
-                if (!exists)
+                string cleanKey = flagDto.Key.Trim();
+
+                // Find existing flag by Key
+                FeatureFlag? existingFlag = project.FeatureFlags
+                    .FirstOrDefault(f => f.Key.Equals(cleanKey, StringComparison.OrdinalIgnoreCase));
+                
+                if (existingFlag is not null)
                 {
+                    // Update existing flag
+                    existingFlag.Name = flagDto.Name;
+                    existingFlag.Type = flagDto.Type;
+                    existingFlag.Description = flagDto.Description;
+                    existingFlag.UpdatedAt = DateTime.UtcNow;
+                }
+                else
+                {
+                    // INSERT: Create and attach new entity
                     FeatureFlag newFlag = new()
                     {
                         Id = Guid.NewGuid(),
@@ -199,6 +219,35 @@ public class ProjectsController(ToggleVaultDbContext dbContext) : ControllerBase
         {
             Success = true,
             Payload = response
+        });
+    }
+
+    // =================================
+    // PATCH: Soft delete Project
+    // =================================
+    [HttpDelete("{id:Guid}")]
+    public async Task<IActionResult> DeleteProject([FromRoute] Guid id)
+    {
+        Project? project = await _dbContext.Projects
+            .FirstOrDefaultAsync(p => p.Id == id);
+
+        if (project is null)
+        {
+            return NotFound(new ApiErrorResponse
+            {
+                Success = false,
+                Message = "Project not found."
+            });
+        }
+
+        // Mark for deletion
+        _dbContext.Projects.Remove(project);
+        await _dbContext.SaveChangesAsync();
+
+        return Ok(new ApiResponse<string>
+        {
+            Success = true,
+            Payload = $"Project '{project.Name}' ({id}) was successfully deleted."
         });
     }
 

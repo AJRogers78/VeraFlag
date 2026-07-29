@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ToggleVault.Infrastructure.Data;
 using ToggleVault.Infrastructure.Interfaces;
+using ToggleVault.Infrastructure.Services;
 using ToggleVault.WebApi.Providers;
 using ToggleVault.WebApi.Middleware;
 
@@ -21,6 +22,8 @@ builder.Services.AddDbContext<ToggleVaultDbContext>((sp, options) => {
 });
 
 var app = builder.Build();
+
+builder.Services.AddSingleton<ISecretEncryptionService, AesSecretEncryptionService>();
 
 app.UseMiddleware<GlobalExceptionMiddleware>();
 // Activates the custom API Key validation layer

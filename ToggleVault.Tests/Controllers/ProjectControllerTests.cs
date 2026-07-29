@@ -457,4 +457,51 @@ public class ProjectsControllerTests
         Assert.False(responsePayload.Success);
         Assert.Equal("Project not found.", responsePayload.Message);
     }
+
+    [Fact]
+    public async Task DeleteProject_ReturnsDeleted_WhenProjectExists()
+    {
+        // Arrange
+        Guid activeTenantId = Guid.NewGuid();
+        Mock<ITenantProvider> tenantProviderMock = new();
+        tenantProviderMock.Setup(tp => tp.GetTenantId()).Returns(activeTenantId);
+
+        DbContextOptions<ToggleVaultDbContext> options = new DbContextOptionsBuilder<ToggleVaultDbContext>()
+            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .Options;
+
+        // Seed
+        using (ToggleVaultDbContext seedContext = new(options, tenantProviderMock.Object))
+        {
+
+            Project project = new()
+            {
+                Id = Guid.NewGuid(),
+                TenantId = activeTenantId,
+                Name = "Project One",
+                Slug = "project-one",
+                Description = "Description for Project One",
+                CreatedAt = DateTime.UtcNow
+            };
+
+            await seedContext.Projects.AddAsync(project);
+            await seedContext.SaveChangesAsync();
+        }
+
+        // Act
+        using ToggleVaultDbContext testContext = new(options, tenantProviderMock.Object);
+        ProjectsController controller = new(testContext);
+
+        // Get seeded projectId
+        Project? seededProject = await testContext.Projects.FirstOrDefaultAsync();
+        Assert.NotNull(seededProject);
+
+        IActionResult actionResult = await controller.DeleteProject(seededProject.Id);
+
+        // Assert
+        OkObjectResult okResult = Assert.IsType<OkObjectResult>(actionResult);
+        ApiResponse<string> responsePayload = Assert.IsType<ApiResponse<string>>(okResult.Value);
+        Assert.True(responsePayload.Success);
+        Assert.Equal($"Project '{seededProject.Name}' ({seededProject.Id}) was successfully deleted.", responsePayload.Payload);
+    }
 }

@@ -8,7 +8,7 @@ public class EnvironmentSecret : ITenantEntity
     public Guid TenantId { get; set; }
     public Tenant? Tenant { get; set; }
 
-    public Guid EnvironmentId { get; set; }
+    public Guid ProjectEnvironmentId { get; set; }
     public ProjectEnvironment? Environment { get; set; }
 
     public string Key { get; set; } = string.Empty; // e.g., "DATABASE_URL" or "STRIPE_SECRET_KEY"

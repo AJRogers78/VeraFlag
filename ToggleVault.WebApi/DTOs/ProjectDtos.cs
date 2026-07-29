@@ -47,6 +47,12 @@ public class ProjectEnvironmentDto
     public required string Slug { get; set; }
 }
 
+public class UpdateProjectEnvironmentDto
+{
+    public required string Name { get; set; }
+    public required string Slug { get; set; }
+}
+
 public class EnvironmentSecretDto
 {
     public required string Key { get; set; }
@@ -61,10 +67,19 @@ public class CreateFeatureFlagDto
     public FlagType Type { get; set; } = FlagType.Boolean;
 }
 
+public class UpdateFeatureFlagDto
+{
+    public required string Key { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public DateTime UpdatedAt { get; set; }
+    public FlagType Type { get; set; } = FlagType.Boolean;
+}
+
 public class UpdateProjectRequest
 {
     public required string Name { get; set; }
     public string Description { get; set; } = string.Empty;
-    public List<ProjectEnvironmentDto>? Environments { get; set; }
-    public List<CreateFeatureFlagDto>? FeatureFlags { get; set; }
+    public List<UpdateProjectEnvironmentDto>? Environments { get; set; }
+    public List<UpdateFeatureFlagDto>? FeatureFlags { get; set; }
 }

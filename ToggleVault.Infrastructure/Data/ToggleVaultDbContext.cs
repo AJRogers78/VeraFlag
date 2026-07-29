@@ -15,6 +15,7 @@ namespace ToggleVault.Infrastructure.Data
         public DbSet<ApiKey> ApiKeys => Set<ApiKey>();
         public DbSet<Project> Projects => Set<Project>();
         public DbSet<ProjectEnvironment> ProjectEnvironments => Set<ProjectEnvironment>();
+        public DbSet<EnvironmentSecret> EnvironmentSecrets => Set<EnvironmentSecret>();
         public DbSet<FeatureFlag> FeatureFlags => Set<FeatureFlag>();
         public DbSet<FeatureFlagEnvironmentValue> FeatureFlagEnvironmentValues => Set<FeatureFlagEnvironmentValue>();
 
@@ -29,6 +30,7 @@ namespace ToggleVault.Infrastructure.Data
             modelBuilder.Entity<User>().HasQueryFilter(u => u.TenantId == _tenantProvider.GetTenantId());
             modelBuilder.Entity<Project>().HasQueryFilter(p => p.TenantId == _tenantProvider.GetTenantId());
             modelBuilder.Entity<ProjectEnvironment>().HasQueryFilter(e => e.TenantId == _tenantProvider.GetTenantId());
+            modelBuilder.Entity<EnvironmentSecret>().HasQueryFilter(s => s.TenantId == _tenantProvider.GetTenantId());
             modelBuilder.Entity<FeatureFlag>().HasQueryFilter(f => f.TenantId == _tenantProvider.GetTenantId());
             modelBuilder.Entity<FeatureFlagEnvironmentValue>().HasQueryFilter(f => f.TenantId == _tenantProvider.GetTenantId());
 
@@ -39,6 +41,24 @@ namespace ToggleVault.Infrastructure.Data
                 .HasMany(t => t.Users)
                 .WithOne(u => u.Tenant)
                 .HasForeignKey(u => u.TenantId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Project>()
+                .HasMany(p => p.Environments)
+                .WithOne(e => e.Project)
+                .HasForeignKey(e => e.ProjectId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Project>()
+                .HasMany(p => p.FeatureFlags)
+                .WithOne(f => f.Project)
+                .HasForeignKey(f => f.ProjectId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<ProjectEnvironment>()
+                .HasMany(e => e.Secrets)
+                .WithOne(s => s.Environment)
+                .HasForeignKey(s => s.ProjectEnvironmentId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<User>()
@@ -54,7 +74,7 @@ namespace ToggleVault.Infrastructure.Data
                 .IsUnique();
 
             modelBuilder.Entity<EnvironmentSecret>()
-                .HasIndex(s => new { s.EnvironmentId, s.Key })
+                .HasIndex(s => new { s.ProjectEnvironmentId, s.Key })
                 .IsUnique();
 
             modelBuilder.Entity<FeatureFlag>()
