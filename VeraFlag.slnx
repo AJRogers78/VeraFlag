@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="VeraFlag.Domain/VeraFlag.Domain.csproj" />
+  <Project Path="VeraFlag.Infrastructure/VeraFlag.Infrastructure.csproj" />
+  <Project Path="VeraFlag.Tests/VeraFlag.Tests.csproj" />
+  <Project Path="VeraFlag.WebApi/VeraFlag.WebApi.csproj" />
+</Solution>

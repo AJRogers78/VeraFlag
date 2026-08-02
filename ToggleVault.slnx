@@ -1,6 +1,0 @@
-<Solution>
-  <Project Path="ToggleVault.Domain/ToggleVault.Domain.csproj" />
-  <Project Path="ToggleVault.Infrastructure/ToggleVault.Infrastructure.csproj" />
-  <Project Path="ToggleVault.Tests/ToggleVault.Tests.csproj" />
-  <Project Path="ToggleVault.WebApi/ToggleVault.WebApi.csproj" />
-</Solution>
