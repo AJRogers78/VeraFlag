@@ -19,7 +19,6 @@ public class ApiKeyAuthMiddleware(RequestDelegate next)
         // If the request doesn't provide an API Key header, skip authentication and pass down the chain
         if (!context.Request.Headers.TryGetValue(ApiKeyHeaderName, out var extractedApiKey))
         {
-            Console.WriteLine($"Extracted API Key {extractedApiKey}");
             await _next(context);
             return;
         }
@@ -33,7 +32,7 @@ public class ApiKeyAuthMiddleware(RequestDelegate next)
             rawIncomingKey = rawIncomingKey.Trim('"');
 
             // Hash the raw incoming key using SHA256 (Never compare raw strings against the database
-            string hashedKey = ComputeSha256Hash(rawIncomingKey);
+            string hashedKey = ComputeSha512Hash(rawIncomingKey);
 
             // Query the database directly, bypassing the global query filter for this internal check
             var apiKeyRecord = await dbContext.ApiKeys
@@ -49,14 +48,18 @@ public class ApiKeyAuthMiddleware(RequestDelegate next)
 
             // Bind the matche TenantId to the request context items dictonary
             context.Items["TenantId"] = apiKeyRecord.TenantId;
+            if (apiKeyRecord.ProjectEnvironmentId.HasValue)
+            {
+                context.Items["ProjectEnvironmentId"] = apiKeyRecord.ProjectEnvironmentId.Value;
+            }
         }
 
         await _next(context);
     }
 
-    private static string ComputeSha256Hash(string rawData)
+    private static string ComputeSha512Hash(string rawData)
     {
-        byte[] bytes = SHA256.HashData(Encoding.UTF8.GetBytes(rawData));
+        byte[] bytes = SHA512.HashData(Encoding.UTF8.GetBytes(rawData));
         StringBuilder builder = new();
         foreach (byte b in bytes)
         {

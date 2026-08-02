@@ -9,7 +9,7 @@ public class EnvironmentSecret : ITenantEntity
     public Tenant? Tenant { get; set; }
 
     public Guid ProjectEnvironmentId { get; set; }
-    public ProjectEnvironment? Environment { get; set; }
+    public ProjectEnvironment? ProjectEnvironment { get; set; }
 
     public string Key { get; set; } = string.Empty; // e.g., "DATABASE_URL" or "STRIPE_SECRET_KEY"
     public string EncryptedValue { get; set; } = string.Empty; // Encrypted ciphertext

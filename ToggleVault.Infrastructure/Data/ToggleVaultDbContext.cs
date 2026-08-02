@@ -55,18 +55,33 @@ namespace ToggleVault.Infrastructure.Data
                 .HasForeignKey(f => f.ProjectId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            modelBuilder.Entity<FeatureFlag>()
+                .HasMany(f => f.EnvironmentValues)
+                .WithOne(v => v.FeatureFlag)
+                .HasForeignKey(v => v.FeatureFlagId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<ProjectEnvironment>()
+                .HasMany<FeatureFlagEnvironmentValue>()
+                .WithOne(v => v.ProjectEnvironment)
+                .HasForeignKey(v => v.ProjectEnvironmentId)
+                .OnDelete(DeleteBehavior.Cascade);
+
             modelBuilder.Entity<ProjectEnvironment>()
                 .HasMany(e => e.Secrets)
-                .WithOne(s => s.Environment)
+                .WithOne(s => s.ProjectEnvironment)
                 .HasForeignKey(s => s.ProjectEnvironmentId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            // ===============================
+            // Compound Unique Indexes
+            // ===============================
             modelBuilder.Entity<User>()
                 .HasIndex(u => new { u.TenantId, u.Email })
                 .IsUnique();
 
             modelBuilder.Entity<User>()
-                .HasIndex(u => new { u.TenantId, u.UserName })
+                .HasIndex(u => new { u.TenantId, u.Username })
                 .IsUnique();
 
             modelBuilder.Entity<Project>()

@@ -9,8 +9,8 @@ public class ApiKey : ITenantEntity
     public Tenant? Tenant { get; set; }
 
     // Nullable so Admin keys can access all environments, while SDK keys are restricted to one Environment
-    public Guid? EnvironmentId { get; set; }
-    public ProjectEnvironment? Environment { get; set; }
+    public Guid? ProjectEnvironmentId { get; set; }
+    public ProjectEnvironment? ProjectEnvironment { get; set; }
 
     public string KeyHash { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;

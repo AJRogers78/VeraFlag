@@ -24,7 +24,7 @@ public class SeedController(ToggleVaultDbContext dbContext) : ControllerBase
 
         var tenantId = Guid.NewGuid();
         string rawDevApiKey = $"nx_live_{Guid.NewGuid():N}";
-        string hashedDevApiKey = ComputeSha256Hash(rawDevApiKey);
+        string hashedDevApiKey = ComputeSha512Hash(rawDevApiKey);
 
         var tenant = new Tenant
         {
@@ -41,7 +41,8 @@ public class SeedController(ToggleVaultDbContext dbContext) : ControllerBase
             FirstName = "Admin",
             LastName = "Developer",
             Email = "admin@ToggleVault.local",
-            UserName = "nexus_admin",
+            Username= "admin",
+            PasswordHash="",
             Role = "Owner",
             IsActive = true,
             CreatedAt = DateTime.UtcNow
@@ -69,7 +70,7 @@ public class SeedController(ToggleVaultDbContext dbContext) : ControllerBase
         {
             Id = Guid.NewGuid(),
             TenantId = tenantId,
-            EnvironmentId = devEnv.Id,
+            ProjectEnvironmentId = devEnv.Id,
             KeyHash = hashedDevApiKey,
             Description = "Developer Root Key",
             IsActive = true
@@ -112,10 +113,10 @@ public class SeedController(ToggleVaultDbContext dbContext) : ControllerBase
         });
     }
 
-    private static string ComputeSha256Hash(string rawData)
+    private static string ComputeSha512Hash(string rawData)
     {
-        byte[] bytes = SHA256.HashData(Encoding.UTF8.GetBytes(rawData));
-        StringBuilder builder = new();
+        byte[] bytes = SHA512.HashData(Encoding.UTF8.GetBytes(rawData));
+        StringBuilder builder = new(128);
         foreach (byte b in bytes)
         {
             builder.Append(b.ToString("X2"));

@@ -17,4 +17,5 @@ public class ProjectEnvironment : ITenantEntity
 
     // Navigation Properties
     public List<EnvironmentSecret> Secrets { get; set; } = [];
+    public List<ApiKey> ApiKeys { get; set; } = [];
 }
