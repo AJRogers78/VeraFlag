@@ -1,2 +1,2 @@
-![CI / Test Suite](https://github.com/KnightEmber/ToggleVault/actions/workflows/dotnet.yml/badge.svg)
-# ToggleVault
+![CI / Test Suite](https://github.com/KnightEmber/VeraFlag/actions/workflows/dotnet.yml/badge.svg)
+# VeraFlag
