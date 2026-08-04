@@ -15,14 +15,6 @@ public class ProjectResponse
     public List<FeatureFlagResponse> FeatureFlags { get; set; } = [];
 }
 
-public class ProjectEnvironmentResponse
-{
-    public Guid Id { get; set; }
-    public string Name { get; set; } = string.Empty;
-    public string Slug { get; set; } = string.Empty;
-    public DateTime CreatedAt { get; set; }
-}
-
 public class CreateProjectRequest
 {
     public required string Name { get; set; }

@@ -2,7 +2,7 @@ using VeraFlag.Domain.Interfaces;
 
 namespace VeraFlag.Domain.Entities;
 
-public class FeatureFlagEnvironmentValue : ITenantEntity
+public class FeatureFlagEnvironmentValue : ITenantEntity, IAuditable
 {
     public Guid Id { get; set; }
     public Guid TenantId { get; set; }
@@ -21,4 +21,6 @@ public class FeatureFlagEnvironmentValue : ITenantEntity
     public string TargetRulesJson { get; set; } = "[]";
 
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
+    public string AuditIdentifier => $"FlagValue (FlagId:{FeatureFlagId}, EnvId:{ProjectEnvironmentId}, Enabled:{IsEnabled})";
 }

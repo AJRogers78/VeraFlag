@@ -18,6 +18,7 @@ namespace VeraFlag.Infrastructure.Data
         public DbSet<EnvironmentSecret> EnvironmentSecrets => Set<EnvironmentSecret>();
         public DbSet<FeatureFlag> FeatureFlags => Set<FeatureFlag>();
         public DbSet<FeatureFlagEnvironmentValue> FeatureFlagEnvironmentValues => Set<FeatureFlagEnvironmentValue>();
+        public DbSet<AuditLogs> AuditLogs => Set<AuditLogs>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -33,6 +34,7 @@ namespace VeraFlag.Infrastructure.Data
             modelBuilder.Entity<EnvironmentSecret>().HasQueryFilter(s => s.TenantId == _tenantProvider.GetTenantId());
             modelBuilder.Entity<FeatureFlag>().HasQueryFilter(f => f.TenantId == _tenantProvider.GetTenantId());
             modelBuilder.Entity<FeatureFlagEnvironmentValue>().HasQueryFilter(f => f.TenantId == _tenantProvider.GetTenantId());
+            modelBuilder.Entity<AuditLogs>().HasQueryFilter(a => a.TenantId == _tenantProvider.GetTenantId());
 
             // ===============================
             // Relationships & Indexes
@@ -103,6 +105,12 @@ namespace VeraFlag.Infrastructure.Data
             modelBuilder.Entity<ApiKey>()
                 .HasIndex(k => k.KeyHash)
                 .IsUnique();
+
+            modelBuilder.Entity<AuditLogs>()
+                .HasIndex(a => new { a.TenantId, a.Timestamp });
+
+            modelBuilder.Entity<AuditLogs>()
+                .HasIndex(a => new { a.TenantId, a.ResourceType, a.ResourceId });
         }
 
         public override int SaveChanges()

@@ -4,6 +4,7 @@ using VeraFlag.Infrastructure.Interfaces;
 using VeraFlag.Infrastructure.Services;
 using VeraFlag.WebApi.Providers;
 using VeraFlag.WebApi.Middleware;
+using VeraFlag.Infrastructure.Interceptors;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +14,7 @@ builder.Services.AddHttpContextAccessor();
 
 // Register our Multi-Tenant Infrastructure Dependencies
 builder.Services.AddScoped<ITenantProvider, HttpContextTenantProvider>();
+builder.Services.AddScoped<AuditInterceptor>();
 
 // Register our Secret Encryption Service
 builder.Services.AddSingleton<ISecretEncryptionService, AesSecretEncryptionService>();
@@ -22,6 +24,7 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
     ?? throw new InvalidOperationException("Connection String 'DefaultConnection' was not found.");
 builder.Services.AddDbContext<VeraFlagDbContext>((sp, options) => {
     options.UseNpgsql(connectionString);
+    options.AddInterceptors(sp.GetRequiredService<AuditInterceptor>());
 });
 
 

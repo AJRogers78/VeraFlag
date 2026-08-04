@@ -9,7 +9,7 @@ public enum FlagType
     Json // JSON Configuration Object
 }
 
-public class FeatureFlag : ITenantEntity
+public class FeatureFlag : ITenantEntity, IAuditable
 {
     public Guid Id { get; set; }
     public Guid TenantId { get; set; }
@@ -28,4 +28,6 @@ public class FeatureFlag : ITenantEntity
 
     // Navigation Properties\
     public List<FeatureFlagEnvironmentValue> EnvironmentValues { get; set; } = [];
+
+    public string AuditIdentifier => $"Flag:{Key} (ProjectId:{ProjectId}, Name:{Name})";
 }

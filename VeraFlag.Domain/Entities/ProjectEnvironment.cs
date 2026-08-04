@@ -2,7 +2,7 @@ using VeraFlag.Domain.Interfaces;
 
 namespace VeraFlag.Domain.Entities;
 
-public class ProjectEnvironment : ITenantEntity
+public class ProjectEnvironment : ITenantEntity, IAuditable
 {
     public Guid Id { get; set; }
     public Guid TenantId { get; set; }
@@ -18,4 +18,6 @@ public class ProjectEnvironment : ITenantEntity
     // Navigation Properties
     public List<EnvironmentSecret> Secrets { get; set; } = [];
     public List<ApiKey> ApiKeys { get; set; } = [];
+
+    public string AuditIdentifier => $"Environment:{Slug} (ProjectId:{ProjectId}, Name:{Name})";
 }

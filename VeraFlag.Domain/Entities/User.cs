@@ -2,7 +2,7 @@ using VeraFlag.Domain.Interfaces;
 
 namespace VeraFlag.Domain.Entities;
 
-public class User : ITenantEntity
+public class User : ITenantEntity, IAuditable
 {
     public Guid Id { get; set; }
 
@@ -31,4 +31,6 @@ public class User : ITenantEntity
 
     // Audit metadata
     public DateTime? LastUpdatedAt { get; set; }
+
+    public string AuditIdentifier => $"User:{Email} ({FirstName} {LastName}, Role:{Role})";
 }
