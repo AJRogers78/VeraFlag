@@ -18,6 +18,7 @@ builder.Services.AddScoped<AuditInterceptor>();
 
 // Register our Secret Encryption Service
 builder.Services.AddSingleton<ISecretEncryptionService, AesSecretEncryptionService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
 // Configure PostgreSQLConnection
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")

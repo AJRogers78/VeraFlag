@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeraFlag.Infrastructure.Data;
 using VeraFlag.Domain.Entities;
@@ -96,6 +96,7 @@ public class SeedController(VeraFlagDbContext dbContext) : ControllerBase
         };
 
         await _dbContext.Tenants.AddAsync(tenant);
+        await _dbContext.Users.AddAsync(adminUser);
         await _dbContext.Projects.AddAsync(project);
         await _dbContext.ProjectEnvironments.AddAsync(devEnv);
         await _dbContext.ApiKeys.AddAsync(apiKey);
