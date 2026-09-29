@@ -6,6 +6,7 @@ using System;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
+using System.Security.Claims;
 
 namespace VeraFlag.WebApi.Middleware;
 
@@ -52,6 +53,20 @@ public class ApiKeyAuthMiddleware(RequestDelegate next)
             {
                 context.Items["ProjectEnvironmentId"] = apiKeyRecord.ProjectEnvironmentId.Value;
             }
+
+            // Construct a synthetic ClaimPrincipal for the API Key so [Authorize] atributes pass
+            var claims = new List<Claim>
+            {
+                new(ClaimTypes.NameIdentifier, apiKeyRecord.Id.ToString()),
+                new(ClaimTypes.Name, $"ApiKey:{apiKeyRecord.KeyHash[..8]}"),
+                new("TenantId", apiKeyRecord.TenantId.ToString()),
+                // API Keys act as automated machine identities; assign Developer role for flag/secret reads
+                new(ClaimTypes.Role, "Developer"),
+                new("AuthMethod", "ApiKey")
+            };
+
+            var identity = new ClaimsIdentity(claims, "ApiKey");
+            context.User = new ClaimsPrincipal(identity);
         }
 
         await _next(context);

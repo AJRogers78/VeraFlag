@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using VeraFlag.Domain.Entities;
@@ -156,11 +158,12 @@ public class UsersController(VeraFlagDbContext dbContext) : ControllerBase
     // PATCH: Update User Role (Admin / Owner Only)
     // ==============================================
     [HttpPatch("{id:guid}/role")]
+    [Authorize(Policy = "RequireAdmin")]
     public async Task<IActionResult> UpdateUserRole([FromRoute] Guid id, [FromBody] UpdateUserRoleRequest req)
     {
-        User? user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Id == id);
+        User? targetUser = await _dbContext.Users.FirstOrDefaultAsync(u => u.Id == id);
 
-        if (user is null)
+        if (targetUser is null)
         {
             return NotFound(new ApiErrorResponse
             {
@@ -169,12 +172,48 @@ public class UsersController(VeraFlagDbContext dbContext) : ControllerBase
             });
         }
 
-        user.Role = req.Role.Trim();
+        string requestedRole = req.Role.Trim();
+        string? callerRole = User.FindFirstValue(ClaimTypes.Role);
+
+        // GUARD: Only an Owner can assign the Owner role
+        if (requestedRole.Equals("Owner", StringComparison.OrdinalIgnoreCase) &&
+            !callerRole!.Equals("Owner", StringComparison.OrdinalIgnoreCase))
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new ApiErrorResponse
+            {
+                Success = false,
+                Message = "Only an organization Owner can promote a user to Owner."
+            });
+        }
+
+        // GUARD: Only an Owner can modify an existing Owner's role
+        if (targetUser.Role.Equals("Owner", StringComparison.OrdinalIgnoreCase) && 
+            !callerRole!.Equals("Owner", StringComparison.OrdinalIgnoreCase))
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new ApiErrorResponse 
+            { 
+                Success = false, 
+                Message = "You do not have permission to modify an organization Owner's role." 
+            });
+        }
+
+        // GUARD: Cannot demote an Admin to User
+        if (targetUser.Role.Equals("Admin", StringComparison.OrdinalIgnoreCase) &&
+            requestedRole.Equals("User", StringComparison.OrdinalIgnoreCase))
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new ApiErrorResponse
+            {
+                Success = false,
+                Message = "Admin roles cannot be demoted to User. Please transfer ownership first."
+            });
+        }
+
+        targetUser.Role = req.Role.Trim();
         await _dbContext.SaveChangesAsync();
         return Ok(new ApiResponse<UserResponse>
         {
             Success = true,
-            Payload = MapToResponse(user)
+            Payload = MapToResponse(targetUser)
         });
     }
 
