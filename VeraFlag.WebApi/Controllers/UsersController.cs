@@ -173,11 +173,11 @@ public class UsersController(VeraFlagDbContext dbContext) : ControllerBase
         }
 
         string requestedRole = req.Role.Trim();
-        string? callerRole = User.FindFirstValue(ClaimTypes.Role);
+        string? callerRole = User?.FindFirstValue(ClaimTypes.Role);
 
         // GUARD: Only an Owner can assign the Owner role
         if (requestedRole.Equals("Owner", StringComparison.OrdinalIgnoreCase) &&
-            !callerRole!.Equals("Owner", StringComparison.OrdinalIgnoreCase))
+            !string.Equals(callerRole, "Owner", StringComparison.OrdinalIgnoreCase))
         {
             return StatusCode(StatusCodes.Status403Forbidden, new ApiErrorResponse
             {
@@ -188,7 +188,7 @@ public class UsersController(VeraFlagDbContext dbContext) : ControllerBase
 
         // GUARD: Only an Owner can modify an existing Owner's role
         if (targetUser.Role.Equals("Owner", StringComparison.OrdinalIgnoreCase) && 
-            !callerRole!.Equals("Owner", StringComparison.OrdinalIgnoreCase))
+            !string.Equals(callerRole, "Owner", StringComparison.OrdinalIgnoreCase))
         {
             return StatusCode(StatusCodes.Status403Forbidden, new ApiErrorResponse 
             { 
