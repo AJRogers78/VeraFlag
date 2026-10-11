@@ -248,7 +248,8 @@ public class FeatureFlagsController(VeraFlagDbContext dbContext) : ControllerBas
     // ============================================
     // DELETE: Delete Flag
     // ============================================
-    [Authorize(Policy = "RequireAdmin")]
+    [HttpDelete("/{id:guid}")]
+    [Authorize(Policy = "RequireDeveloper")]
     public async Task<IActionResult> DeleteFlag([FromRoute] Guid projectId, [FromRoute] Guid id)
     {
         FeatureFlag? flag = await _dbContext.FeatureFlags

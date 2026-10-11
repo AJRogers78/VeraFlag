@@ -1,14 +1,14 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Moq;
 using VeraFlag.Domain.Entities;
 using VeraFlag.Infrastructure.Data;
 using VeraFlag.Infrastructure.Interfaces;
 using VeraFlag.WebApi.Controllers;
 using VeraFlag.WebApi.DTOs;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Moq;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Xunit;
 
 namespace VeraFlag.Tests.Controllers;
@@ -381,7 +381,7 @@ public class TenantControllerTests
         RegisterTenantResponse response = responsePayload.Payload;
         Assert.Equal("Wayne Enterprises", response.OrganizationName);
         Assert.Equal("Free", response.SubscriptionTier);
-        Assert.StartsWith("tv_live_", response.RootApiKey);
+        Assert.StartsWith("vf_live_", response.RootApiKey);
         Assert.NotNull(response.OwnerUser);
         Assert.Equal("bruce@wayne.com", response.OwnerUser.Email);
         Assert.Equal("batman", response.OwnerUser.Username);

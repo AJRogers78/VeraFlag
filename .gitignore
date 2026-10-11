@@ -363,6 +363,6 @@ MigrationBackup/
 FodyWeavers.xsd
 
 appsettings.json.*
-/AisleBee.WebApi/appsettings.json
-/AisleBee.WebApi/appsettings.Development.json
-/AisleBee.Infrastructure/Migrations
+/VeraFlag.WebApi/appsettings.json
+/VeraFlag.WebApi/appsettings.Development.json
+/VeraFlag.Infrastructure/Migrations

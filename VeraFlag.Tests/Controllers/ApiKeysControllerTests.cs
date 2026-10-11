@@ -1,9 +1,9 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Moq;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Moq;
 using VeraFlag.Domain.Entities;
 using VeraFlag.Domain.Exceptions;
 using VeraFlag.Infrastructure.Data;
@@ -158,7 +158,7 @@ public class ApiKeysControllerTests
         Assert.True(responsePayload.Success);
         Assert.NotNull(responsePayload.Payload);
         CreateApiKeyResponse createPayload = responsePayload.Payload;
-        Assert.StartsWith("tv_live_", createPayload.RawApiKey);
+        Assert.StartsWith("vf_live_", createPayload.RawApiKey);
         Assert.Equal("CI/CD Integration Key", createPayload.KeyInfo.Description);
         Assert.NotNull(createPayload.KeyInfo.ExpiresAt);
     }

@@ -1,8 +1,8 @@
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Cryptography;
-using System.Text;
 using VeraFlag.Domain.Entities;
 using VeraFlag.Infrastructure.Data;
 using VeraFlag.WebApi.DTOs;
@@ -64,8 +64,8 @@ public class ApiKeysController(VeraFlagDbContext dbContext) : ControllerBase
             }
         }
 
-        // Generate raw secure key: e.g. "tv_live_32char_hex"
-        string rawSecret = $"tv_live_{Guid.NewGuid():N}";
+        // Generate raw secure key: e.g. "vf_live_32char_hex"
+        string rawSecret = $"vf_live_{Guid.NewGuid():N}";
         string hashedKey = ComputeSha512Hash(rawSecret);
 
         DateTime? expiresAt = req.ExpirationDays.HasValue && req.ExpirationDays.Value > 0

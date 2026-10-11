@@ -1,9 +1,9 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VeraFlag.Infrastructure.Data;
-using VeraFlag.Domain.Entities;
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using VeraFlag.Domain.Entities;
+using VeraFlag.Infrastructure.Data;
 
 namespace VeraFlag.WebApi.Controllers;
 
@@ -16,17 +16,17 @@ public class SeedController(VeraFlagDbContext dbContext) : ControllerBase
     [HttpPost("setup")]
     public async Task<IActionResult> SeedDevelopmentDatabase()
     {
-        var existingKey = await _dbContext.ApiKeys.IgnoreQueryFilters().AnyAsync(k => k.Description == "Developer Root Key");
+        bool existingKey = await _dbContext.ApiKeys.IgnoreQueryFilters().AnyAsync(k => k.Description == "Developer Root Key");
         if (existingKey)
         {
             return BadRequest("Database has already been seeded.");
         }
 
-        var tenantId = Guid.NewGuid();
-        string rawDevApiKey = $"nx_live_{Guid.NewGuid():N}";
+        Guid tenantId = Guid.NewGuid();
+        string rawDevApiKey = $"vf_live_{Guid.NewGuid():N}";
         string hashedDevApiKey = ComputeSha512Hash(rawDevApiKey);
 
-        var tenant = new Tenant
+        Tenant tenant = new()
         {
             Id = tenantId,
             OrganizationName = "VeraFlag Dev Core",
@@ -34,21 +34,21 @@ public class SeedController(VeraFlagDbContext dbContext) : ControllerBase
             IsActive = true
         };
 
-        var adminUser = new User
+        User adminUser = new()
         {
             Id = Guid.NewGuid(),
             TenantId = tenantId,
             FirstName = "Admin",
             LastName = "Developer",
             Email = "admin@VeraFlag.local",
-            Username= "admin",
-            PasswordHash="",
+            Username = "admin",
+            PasswordHash = "",
             Role = "Owner",
             IsActive = true,
             CreatedAt = DateTime.UtcNow
         };
 
-        var project = new Project
+        Project project = new()
         {
             Id = Guid.NewGuid(),
             TenantId = tenantId,
@@ -57,7 +57,7 @@ public class SeedController(VeraFlagDbContext dbContext) : ControllerBase
             Description = "Core configuration and key engine"
         };
 
-        var devEnv = new ProjectEnvironment
+        ProjectEnvironment devEnv = new()
         {
             Id = Guid.NewGuid(),
             TenantId = tenantId,
@@ -66,7 +66,7 @@ public class SeedController(VeraFlagDbContext dbContext) : ControllerBase
             Slug = "dev"
         };
 
-        var apiKey = new ApiKey
+        ApiKey apiKey = new()
         {
             Id = Guid.NewGuid(),
             TenantId = tenantId,
@@ -76,7 +76,7 @@ public class SeedController(VeraFlagDbContext dbContext) : ControllerBase
             IsActive = true
         };
 
-        var sampleFlag = new FeatureFlag
+        FeatureFlag sampleFlag = new()
         {
             Id = Guid.NewGuid(),
             TenantId = tenantId,
@@ -86,7 +86,7 @@ public class SeedController(VeraFlagDbContext dbContext) : ControllerBase
             Type = FlagType.Boolean
         };
 
-        var sampleFlagValue = new FeatureFlagEnvironmentValue
+        FeatureFlagEnvironmentValue sampleFlagValue = new()
         {
             Id = Guid.NewGuid(),
             TenantId = tenantId,

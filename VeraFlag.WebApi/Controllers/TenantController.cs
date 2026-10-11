@@ -222,7 +222,7 @@ public class TenantController(VeraFlagDbContext dbContext, ITenantProvider tenan
         };
 
         // Issue initial Root API Key for the new Tenant
-        string rawApiKey = $"tv_live_{Guid.NewGuid():N}";
+        string rawApiKey = $"vf_live_{Guid.NewGuid():N}";
         string hashedApiKey = ComputeSha512Hash(rawApiKey);
 
         ApiKey rootKey = new()
