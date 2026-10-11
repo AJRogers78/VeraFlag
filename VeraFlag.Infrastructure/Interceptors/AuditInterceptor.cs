@@ -71,7 +71,7 @@ public class AuditInterceptor(
             };
 
             // Capture changed properties for updates, or summary for creates/deletes
-            Dictionary<string, object?> changes = new();
+            Dictionary<string, object?> changes = [];
 
             if (entry.State == EntityState.Modified)
             {

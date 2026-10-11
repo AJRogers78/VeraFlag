@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
@@ -10,6 +11,7 @@ namespace VeraFlag.WebApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Policy = "RequireAdmin")]
 public class ApiKeysController(VeraFlagDbContext dbContext) : ControllerBase
 {
     private readonly VeraFlagDbContext _dbContext = dbContext;
@@ -89,7 +91,7 @@ public class ApiKeysController(VeraFlagDbContext dbContext) : ControllerBase
             Id = keyRecord.Id,
             ProjectEnvironmentId = keyRecord.ProjectEnvironmentId,
             Description = keyRecord.Description,
-            KeyPrefix = keyRecord.KeyHash.Substring(0, 8) + "...",
+            KeyPrefix = keyRecord.KeyHash[..8] + "...",
             IsActive = keyRecord.IsActive,
             CreatedAt = keyRecord.CreatedAt,
             ExpiresAt = keyRecord.ExpiresAt

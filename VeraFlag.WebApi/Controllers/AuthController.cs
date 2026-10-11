@@ -1,9 +1,7 @@
-using System.Linq.Expressions;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using VeraFlag.Domain.Entities;
-using VeraFlag.Domain.Interfaces;
 using VeraFlag.Infrastructure.Data;
 using VeraFlag.Infrastructure.Interfaces;
 using VeraFlag.WebApi.DTOs;
@@ -21,6 +19,7 @@ public class AuthController(VeraFlagDbContext dbContext, IAuthService authServic
     // POST: Login (Returns JWT + Sets HttpOnly Cookie)
     // =================================================
     [HttpPost("Login")]
+    [EnableRateLimiting("auth-strict")]
     public async Task<IActionResult> Login([FromBody] LoginRequest req)
     {
         string cleanInput = req.EmailOrUsername.Trim().ToLowerInvariant();

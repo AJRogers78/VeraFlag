@@ -1,12 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace VeraFlag.Domain.Exceptions;
 
-namespace VeraFlag.Domain.Exceptions
+public class TenantContextMissingException : Exception
 {
-    public class TenantContextMissingException : Exception
-    {
-        public TenantContextMissingException()
-            : base("CRITICAL: A database operation was attempted without a valid tenant ID context.") {}
-    }
+    public TenantContextMissingException()
+        : base("CRITICAL: A database operation was attempted without a valid tenant ID context."){}
 }

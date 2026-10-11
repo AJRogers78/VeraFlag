@@ -1,5 +1,3 @@
-using System;
-
 namespace VeraFlag.WebApi.DTOs;
 
 public class TenantResponse

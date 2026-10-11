@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeraFlag.Domain.Entities;
@@ -8,6 +9,7 @@ namespace VeraFlag.WebApi.Controllers;
 
 [ApiController]
 [Route("api/projects/{projectId:guid}/[controller]")]
+[Authorize(Policy = "RequireMember")]
 public class FeatureFlagsController(VeraFlagDbContext dbContext) : ControllerBase
 {
     private readonly VeraFlagDbContext _dbContext = dbContext;
@@ -69,6 +71,7 @@ public class FeatureFlagsController(VeraFlagDbContext dbContext) : ControllerBas
     // POST: Create Feature Flag
     // ===============================================
     [HttpPost]
+    [Authorize(Policy = "RequireDeveloper")]
     public async Task<IActionResult> CreateFlag([FromRoute] Guid projectId, [FromBody] CreateFeatureFlagRequest req)
     {
         Project? project = await _dbContext.Projects
@@ -139,6 +142,7 @@ public class FeatureFlagsController(VeraFlagDbContext dbContext) : ControllerBas
     // PUT: Update Feature Flag
     // ===============================================
     [HttpPut("{id:guid}")]
+    [Authorize(Policy = "RequireDeveloper")]
     public async Task<IActionResult> UpdateFlag([FromRoute] Guid projectId, [FromRoute] Guid id, [FromBody] UpdateFeatureFlagRequest req)
     {
         FeatureFlag? flag = await _dbContext.FeatureFlags
@@ -172,6 +176,7 @@ public class FeatureFlagsController(VeraFlagDbContext dbContext) : ControllerBas
     // PUT: Toggle / Set Environment Flag Value
     // ===============================================
     [HttpPut("{id:guid}/environments/{environmentId:guid}")]
+    [Authorize(Policy = "RequireDeveloper")]
     public async Task<IActionResult> SetEnvironmentFlagValue(
         [FromRoute] Guid projectId,
         [FromRoute] Guid id,
@@ -243,6 +248,7 @@ public class FeatureFlagsController(VeraFlagDbContext dbContext) : ControllerBas
     // ============================================
     // DELETE: Delete Flag
     // ============================================
+    [Authorize(Policy = "RequireAdmin")]
     public async Task<IActionResult> DeleteFlag([FromRoute] Guid projectId, [FromRoute] Guid id)
     {
         FeatureFlag? flag = await _dbContext.FeatureFlags

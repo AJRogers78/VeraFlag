@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using VeraFlag.Domain.Entities;
 
 namespace VeraFlag.WebApi.DTOs;

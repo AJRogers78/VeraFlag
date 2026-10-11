@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeraFlag.Domain.Entities;
@@ -8,6 +9,7 @@ namespace VeraFlag.WebApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Policy = "RequireMember")]
 public class ProjectsController(VeraFlagDbContext dbContext) : ControllerBase
 {
     private readonly VeraFlagDbContext _dbContext = dbContext;
@@ -19,6 +21,36 @@ public class ProjectsController(VeraFlagDbContext dbContext) : ControllerBase
     public async Task<IActionResult> GetProjects()
     {
         List<ProjectResponse> projects = await _dbContext.Projects
+            .Select(p => new ProjectResponse
+            {
+                Id = p.Id,
+                Name = p.Name,
+                Slug = p.Slug,
+                Description = p.Description,
+                CreatedAt = p.CreatedAt
+            })
+            .ToListAsync();
+
+        return Ok(new ApiResponse<List<ProjectResponse>>
+        { 
+            Success = true,
+            Payload = projects 
+        }); 
+    }
+
+    // =============================
+    // GET: Search Projects
+    // =============================
+    [HttpGet("search")]
+    public async Task<IActionResult> SearchProjects([FromQuery] string query)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            return BadRequest(new ApiErrorResponse { Success = false, Message = "Search query cannot be empty." });
+        }
+
+        List<ProjectResponse> projects = await _dbContext.Projects
+            .Where(p => p.Name.Contains(query, StringComparison.InvariantCultureIgnoreCase) || p.Slug.Contains(query, StringComparison.InvariantCultureIgnoreCase))
             .Select(p => new ProjectResponse
             {
                 Id = p.Id,
@@ -67,6 +99,7 @@ public class ProjectsController(VeraFlagDbContext dbContext) : ControllerBase
     // POST: Create Project
     // =============================
     [HttpPost]
+    [Authorize(Policy = "RequireDeveloper")]
     public async Task<IActionResult> CreateProject(CreateProjectRequest req)
     {
         // Check for duplicate slug within Tenant context
@@ -125,6 +158,7 @@ public class ProjectsController(VeraFlagDbContext dbContext) : ControllerBase
     // PUT: Update Project
     // ==============================================
     [HttpPut("{id:Guid}")]
+    [Authorize(Policy = "RequireDeveloper")]
     public async Task<IActionResult> UpdateProject([FromRoute] Guid id, [FromBody] UpdateProjectRequest req)
     {
         Project? project = await _dbContext.Projects
@@ -226,6 +260,7 @@ public class ProjectsController(VeraFlagDbContext dbContext) : ControllerBase
     // PATCH: Soft delete Project
     // =================================
     [HttpDelete("{id:Guid}")]
+    [Authorize(Policy = "RequireAdmin")]
     public async Task<IActionResult> DeleteProject([FromRoute] Guid id)
     {
         Project? project = await _dbContext.Projects

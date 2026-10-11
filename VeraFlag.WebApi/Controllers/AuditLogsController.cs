@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeraFlag.Domain.Entities;
@@ -8,6 +9,7 @@ namespace VeraFlag.WebApi.Controllers;
 
 [ApiController]
 [Route("api/[Controller]")]
+[Authorize(Policy = "RequireAdmin")]
 public class AuditLogsController(VeraFlagDbContext dbContext) : ControllerBase
 {
     private readonly VeraFlagDbContext _dbContext = dbContext;

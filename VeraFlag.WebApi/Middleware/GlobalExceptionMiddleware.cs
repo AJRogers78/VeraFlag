@@ -1,12 +1,9 @@
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging;
+using System.Text.Json;
 using VeraFlag.Domain.Exceptions;
 using VeraFlag.WebApi.DTOs;
-using System;
-using System.Text.Json;
-using System.Threading.Tasks;
 
 namespace VeraFlag.WebApi.Middleware;
+
 public class GlobalExceptionMiddleware(RequestDelegate next, ILogger<GlobalExceptionMiddleware> logger)
 {
     private static readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web);

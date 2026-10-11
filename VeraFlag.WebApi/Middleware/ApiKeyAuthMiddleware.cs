@@ -1,12 +1,8 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.EntityFrameworkCore;
-using VeraFlag.Infrastructure.Data;
-using System;
+﻿using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
-using System.Threading.Tasks;
-using System.Security.Claims;
+using Microsoft.EntityFrameworkCore;
+using VeraFlag.Infrastructure.Data;
 
 namespace VeraFlag.WebApi.Middleware;
 

@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
 using System.Text;
@@ -11,6 +13,7 @@ namespace VeraFlag.WebApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class TenantController(VeraFlagDbContext dbContext, ITenantProvider tenantProvider) : ControllerBase
 {
     private readonly VeraFlagDbContext _dbContext = dbContext;
@@ -20,6 +23,7 @@ public class TenantController(VeraFlagDbContext dbContext, ITenantProvider tenan
     // GET: Get Current Tenant Organization Profile
     // ==============================================
     [HttpGet("me")]
+    [Authorize(Policy = "RequireMember")]
     public async Task<IActionResult> GetTenantProfile()
     {
         Guid? activeTenantId = _tenantProvider.GetTenantId();
@@ -67,6 +71,7 @@ public class TenantController(VeraFlagDbContext dbContext, ITenantProvider tenan
     // PUT: Update Organizataion Details
     // ==============================================
     [HttpPut]
+    [Authorize(Policy = "RequireAdmin")]
     public async Task<IActionResult> UpdateTenant([FromBody] UpdateTenantRequest req)
     {
         Guid? activeTenantId = _tenantProvider.GetTenantId();
@@ -119,6 +124,7 @@ public class TenantController(VeraFlagDbContext dbContext, ITenantProvider tenan
     // PUT: Upgrade or Downgrade Subscription Tier
     // =======================================================
     [HttpPut("me/Subscription")]
+    [Authorize(Policy = "RequireOwner")]
     public async Task<IActionResult> UpdateSubscription([FromBody] UpdateSubscriptionRequest req)
     {
         Guid? activeTenantId = _tenantProvider.GetTenantId();
@@ -158,6 +164,8 @@ public class TenantController(VeraFlagDbContext dbContext, ITenantProvider tenan
     // POST: Public Registration / Tenant Signup
     // =======================================================
     [HttpPost("register")]
+    [AllowAnonymous]
+    [EnableRateLimiting("auth-strict")]
     public async Task<IActionResult> RegisterTenant([FromBody] RegisterTenantRequest req)
     {
         string cleanEmail = req.Email.Trim().ToLowerInvariant();

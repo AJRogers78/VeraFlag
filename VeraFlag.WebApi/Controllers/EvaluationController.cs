@@ -1,6 +1,7 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
-using VeraFlag.Domain.Entities;
 using VeraFlag.Infrastructure.Data;
 using VeraFlag.WebApi.DTOs;
 
@@ -8,6 +9,8 @@ namespace VeraFlag.WebApi.Controllers;
 
 [ApiController]
 [Route("api/eval")]
+[Authorize(Policy = "RequireMember")]
+[EnableRateLimiting("api-token-bucket")]
 public class EvaluationController(VeraFlagDbContext dbContext) : ControllerBase
 {
     private readonly VeraFlagDbContext _dbContext = dbContext;

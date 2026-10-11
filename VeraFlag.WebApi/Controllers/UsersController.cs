@@ -12,6 +12,7 @@ namespace VeraFlag.WebApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Policy = "RequireMember")]
 public class UsersController(VeraFlagDbContext dbContext) : ControllerBase
 {
     private readonly VeraFlagDbContext _dbContext = dbContext;
@@ -23,6 +24,31 @@ public class UsersController(VeraFlagDbContext dbContext) : ControllerBase
     public async Task<IActionResult> GetUsers()
     {
         List<UserResponse> users = await _dbContext.Users
+            .Select(u => MapToResponse(u))
+            .ToListAsync();
+
+        return Ok(new ApiResponse<List<UserResponse>>
+        {
+            Success = true,
+            Payload = users
+        });
+    }
+
+    // ==============================================
+    // GET: Search Users
+    // ==============================================
+    [HttpGet("search")]
+    public async Task<IActionResult> SearchUsers([FromQuery] string query)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            return BadRequest(new ApiErrorResponse { Success = false, Message = "Search query cannot be empty." });
+        }
+
+        List<UserResponse> users = await _dbContext.Users
+            .Where(u => u.FirstName.Contains(query, StringComparison.InvariantCultureIgnoreCase) || 
+                      u.LastName.Contains(query, StringComparison.InvariantCultureIgnoreCase) || 
+                      u.Email.Contains(query, StringComparison.InvariantCultureIgnoreCase))
             .Select(u => MapToResponse(u))
             .ToListAsync();
 
@@ -62,6 +88,7 @@ public class UsersController(VeraFlagDbContext dbContext) : ControllerBase
     // POST: Add / Invite User to Team
     // ========================================================
     [HttpPost]
+    [Authorize(Policy = "RequireAdmin")]
     public async Task<IActionResult> CreateUser([FromBody] CreateUserRequest req)
     {
         string cleanEmail = req.Email.Trim().ToLowerInvariant();
@@ -139,6 +166,24 @@ public class UsersController(VeraFlagDbContext dbContext) : ControllerBase
 
         }
 
+        // GUARD: Only admin OR owner OR self
+        string? callerRole = User?.FindFirstValue(ClaimTypes.Role);
+        string? callerId = User?.FindFirstValue(ClaimTypes.NameIdentifier) 
+            ?? User?.FindFirstValue("sub");
+
+        bool isOwnerOrAdmin = string.Equals(callerRole, "Owner", StringComparison.OrdinalIgnoreCase) ||
+                              string.Equals(callerRole, "Admin", StringComparison.OrdinalIgnoreCase);
+        bool isSelf = string.Equals(callerId, id.ToString(), StringComparison.OrdinalIgnoreCase);
+
+        if (!isOwnerOrAdmin && !isSelf)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new ApiErrorResponse
+            {
+                Success = false,
+                Message = "You do not have permission to update this user."
+            });
+        }
+
         user.FirstName = req.FirstName.Trim();
         user.MiddleName = req.MiddleName?.Trim();
         user.LastName = req.LastName.Trim();
@@ -173,11 +218,11 @@ public class UsersController(VeraFlagDbContext dbContext) : ControllerBase
         }
 
         string requestedRole = req.Role.Trim();
-        string? callerRole = User.FindFirstValue(ClaimTypes.Role);
+        string? callerRole = User?.FindFirstValue(ClaimTypes.Role);
 
         // GUARD: Only an Owner can assign the Owner role
         if (requestedRole.Equals("Owner", StringComparison.OrdinalIgnoreCase) &&
-            !callerRole!.Equals("Owner", StringComparison.OrdinalIgnoreCase))
+            !string.Equals(callerRole, "Owner", StringComparison.OrdinalIgnoreCase))
         {
             return StatusCode(StatusCodes.Status403Forbidden, new ApiErrorResponse
             {
@@ -188,23 +233,12 @@ public class UsersController(VeraFlagDbContext dbContext) : ControllerBase
 
         // GUARD: Only an Owner can modify an existing Owner's role
         if (targetUser.Role.Equals("Owner", StringComparison.OrdinalIgnoreCase) && 
-            !callerRole!.Equals("Owner", StringComparison.OrdinalIgnoreCase))
+            !string.Equals(callerRole, "Owner", StringComparison.OrdinalIgnoreCase))
         {
             return StatusCode(StatusCodes.Status403Forbidden, new ApiErrorResponse 
             { 
                 Success = false, 
                 Message = "You do not have permission to modify an organization Owner's role." 
-            });
-        }
-
-        // GUARD: Cannot demote an Admin to User
-        if (targetUser.Role.Equals("Admin", StringComparison.OrdinalIgnoreCase) &&
-            requestedRole.Equals("User", StringComparison.OrdinalIgnoreCase))
-        {
-            return StatusCode(StatusCodes.Status403Forbidden, new ApiErrorResponse
-            {
-                Success = false,
-                Message = "Admin roles cannot be demoted to User. Please transfer ownership first."
             });
         }
 
@@ -221,6 +255,7 @@ public class UsersController(VeraFlagDbContext dbContext) : ControllerBase
     // DELETE: Soft Deactivate or Remove User
     // ==============================================
     [HttpDelete("{id:guid}")]
+    [Authorize(Policy = "RequireAdmin")]
     public async Task<IActionResult> DeactivateUser([FromRoute] Guid id)
     {
         User? user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Id == id);

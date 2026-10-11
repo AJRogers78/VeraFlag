@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeraFlag.Domain.Entities;
@@ -9,6 +10,7 @@ namespace VeraFlag.WebApi.Controllers;
 
 [ApiController]
 [Route("api/environments/{environmentId:guid}/[Controller]")]
+[Authorize(Policy = "RequireDeveloper")]
 public class SecretsController(
     VeraFlagDbContext dbContext,
     ISecretEncryptionService encryptionService

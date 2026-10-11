@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using System;
 using System.Collections.Generic;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using VeraFlag.Domain.Entities;
 using VeraFlag.Domain.Exceptions;
@@ -16,6 +18,33 @@ namespace VeraFlag.Tests.Controllers;
 
 public class UsersControllerTests
 {
+    private static UsersController CreateController(VeraFlagDbContext dbContext, ClaimsPrincipal? principal = null)
+    {
+        DefaultHttpContext httpContext = new();
+        if (principal is not null)
+        {
+            httpContext.User = principal;
+        }
+
+        return new UsersController(dbContext)
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = httpContext
+            }
+        };
+    }
+
+    private static ClaimsPrincipal CreateClaimsPrincipal(Guid userId, string role = "Member")
+    {
+        Claim[] claims =
+        [
+            new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
+            new Claim(ClaimTypes.Role, role)
+        ];
+        return new ClaimsPrincipal(new ClaimsIdentity(claims, "TestAuth"));
+    }
+
     // ==============================================
     // GET: List All Team Users
     // ==============================================
@@ -458,7 +487,7 @@ public class UsersControllerTests
             AvatarUrl = "https://example.com/avatar.jpg"
         };
 
-        UsersController controller = new(dbContext);
+        UsersController controller = CreateController(dbContext, CreateClaimsPrincipal(seedUser.Id, "Member"));
 
         // Act
         IActionResult actionResult = await controller.UpdateUser(seedUser.Id, request);
@@ -474,6 +503,108 @@ public class UsersControllerTests
         Assert.Equal("Middle", updatedUser.MiddleName);
         Assert.Equal("+19998887777", updatedUser.PhoneNumber);
         Assert.Equal("https://example.com/avatar.jpg", updatedUser.AvatarUrl);
+    }
+
+    [Fact]
+    public async Task UpdateUser_ReturnsForbidden_WhenMemberUpdatesAnotherUser()
+    {
+        // Arrange
+        Guid activeTenantId = Guid.NewGuid();
+        Mock<ITenantProvider> tenantProviderMock = new();
+        tenantProviderMock.Setup(tp => tp.GetTenantId()).Returns(activeTenantId);
+
+        DbContextOptions<VeraFlagDbContext> options = new DbContextOptionsBuilder<VeraFlagDbContext>()
+            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .Options;
+
+        VeraFlagDbContext dbContext = new(options, tenantProviderMock.Object);
+
+        User seedUser = new()
+        {
+            Id = Guid.NewGuid(),
+            TenantId = activeTenantId,
+            FirstName = "OriginalFirst",
+            LastName = "OriginalLast",
+            Email = "update@example.com",
+            Username = "updateuser",
+            PasswordHash = "hash",
+            Role = "Member",
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        await dbContext.Users.AddAsync(seedUser);
+        await dbContext.SaveChangesWithoutGuardAsync();
+
+        UpdateUserRequest request = new()
+        {
+            FirstName = "UpdatedFirst",
+            LastName = "UpdatedLast"
+        };
+
+        Guid differentUserId = Guid.NewGuid();
+        UsersController controller = CreateController(dbContext, CreateClaimsPrincipal(differentUserId, "Member"));
+
+        // Act
+        IActionResult actionResult = await controller.UpdateUser(seedUser.Id, request);
+
+        // Assert
+        ObjectResult objectResult = Assert.IsType<ObjectResult>(actionResult);
+        Assert.Equal(StatusCodes.Status403Forbidden, objectResult.StatusCode);
+        ApiErrorResponse errorPayload = Assert.IsType<ApiErrorResponse>(objectResult.Value);
+        Assert.False(errorPayload.Success);
+        Assert.Equal("You do not have permission to update this user.", errorPayload.Message);
+    }
+
+    [Fact]
+    public async Task UpdateUser_ReturnsOk_WhenAdminUpdatesAnotherUser()
+    {
+        // Arrange
+        Guid activeTenantId = Guid.NewGuid();
+        Mock<ITenantProvider> tenantProviderMock = new();
+        tenantProviderMock.Setup(tp => tp.GetTenantId()).Returns(activeTenantId);
+
+        DbContextOptions<VeraFlagDbContext> options = new DbContextOptionsBuilder<VeraFlagDbContext>()
+            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .Options;
+
+        VeraFlagDbContext dbContext = new(options, tenantProviderMock.Object);
+
+        User seedUser = new()
+        {
+            Id = Guid.NewGuid(),
+            TenantId = activeTenantId,
+            FirstName = "OriginalFirst",
+            LastName = "OriginalLast",
+            Email = "update@example.com",
+            Username = "updateuser",
+            PasswordHash = "hash",
+            Role = "Member",
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        await dbContext.Users.AddAsync(seedUser);
+        await dbContext.SaveChangesWithoutGuardAsync();
+
+        UpdateUserRequest request = new()
+        {
+            FirstName = "AdminUpdatedFirst",
+            LastName = "AdminUpdatedLast"
+        };
+
+        Guid adminUserId = Guid.NewGuid();
+        UsersController controller = CreateController(dbContext, CreateClaimsPrincipal(adminUserId, "Admin"));
+
+        // Act
+        IActionResult actionResult = await controller.UpdateUser(seedUser.Id, request);
+
+        // Assert
+        OkObjectResult okResult = Assert.IsType<OkObjectResult>(actionResult);
+        ApiResponse<UserResponse> responsePayload = Assert.IsType<ApiResponse<UserResponse>>(okResult.Value);
+        Assert.True(responsePayload.Success);
+        Assert.NotNull(responsePayload.Payload);
+        Assert.Equal("AdminUpdatedFirst", responsePayload.Payload.FirstName);
     }
 
     [Fact]
@@ -547,7 +678,7 @@ public class UsersControllerTests
             Role = "Admin"
         };
 
-        UsersController controller = new(dbContext);
+        UsersController controller = CreateController(dbContext, CreateClaimsPrincipal(Guid.NewGuid(), "Owner"));
 
         // Act
         IActionResult actionResult = await controller.UpdateUserRole(seedUser.Id, request);
