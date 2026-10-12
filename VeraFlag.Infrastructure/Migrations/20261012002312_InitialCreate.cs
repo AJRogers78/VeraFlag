@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+﻿using System;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -23,6 +24,32 @@ namespace VeraFlag.Infrastructure.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Tenants", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AuditLogs",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    TenantId = table.Column<Guid>(type: "uuid", nullable: false),
+                    UserId = table.Column<Guid>(type: "uuid", nullable: true),
+                    PerformedBy = table.Column<string>(type: "text", nullable: false),
+                    Action = table.Column<string>(type: "text", nullable: false),
+                    ResourceType = table.Column<string>(type: "text", nullable: false),
+                    ResourceId = table.Column<string>(type: "text", nullable: false),
+                    Details = table.Column<string>(type: "text", nullable: false),
+                    IpAddress = table.Column<string>(type: "text", nullable: false),
+                    Timestamp = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AuditLogs", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_AuditLogs_Tenants_TenantId",
+                        column: x => x.TenantId,
+                        principalTable: "Tenants",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -57,7 +84,7 @@ namespace VeraFlag.Infrastructure.Migrations
                     MiddleName = table.Column<string>(type: "text", nullable: true),
                     LastName = table.Column<string>(type: "text", nullable: false),
                     Email = table.Column<string>(type: "text", nullable: false),
-                    UserName = table.Column<string>(type: "text", nullable: false),
+                    Username = table.Column<string>(type: "text", nullable: false),
                     PasswordHash = table.Column<string>(type: "text", nullable: false),
                     PhoneNumber = table.Column<string>(type: "text", nullable: true),
                     AvatarUrl = table.Column<string>(type: "text", nullable: true),
@@ -89,7 +116,8 @@ namespace VeraFlag.Infrastructure.Migrations
                     Name = table.Column<string>(type: "text", nullable: false),
                     Description = table.Column<string>(type: "text", nullable: false),
                     Type = table.Column<int>(type: "integer", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -142,7 +170,7 @@ namespace VeraFlag.Infrastructure.Migrations
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     TenantId = table.Column<Guid>(type: "uuid", nullable: false),
-                    EnvironmentId = table.Column<Guid>(type: "uuid", nullable: true),
+                    ProjectEnvironmentId = table.Column<Guid>(type: "uuid", nullable: true),
                     KeyHash = table.Column<string>(type: "text", nullable: false),
                     Description = table.Column<string>(type: "text", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
@@ -153,8 +181,8 @@ namespace VeraFlag.Infrastructure.Migrations
                 {
                     table.PrimaryKey("PK_ApiKeys", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_ApiKeys_ProjectEnvironments_EnvironmentId",
-                        column: x => x.EnvironmentId,
+                        name: "FK_ApiKeys_ProjectEnvironments_ProjectEnvironmentId",
+                        column: x => x.ProjectEnvironmentId,
                         principalTable: "ProjectEnvironments",
                         principalColumn: "Id");
                     table.ForeignKey(
@@ -166,12 +194,12 @@ namespace VeraFlag.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "EnvironmentSecret",
+                name: "EnvironmentSecrets",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     TenantId = table.Column<Guid>(type: "uuid", nullable: false),
-                    EnvironmentId = table.Column<Guid>(type: "uuid", nullable: false),
+                    ProjectEnvironmentId = table.Column<Guid>(type: "uuid", nullable: false),
                     Key = table.Column<string>(type: "text", nullable: false),
                     EncryptedValue = table.Column<string>(type: "text", nullable: false),
                     Version = table.Column<int>(type: "integer", nullable: false),
@@ -180,15 +208,15 @@ namespace VeraFlag.Infrastructure.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_EnvironmentSecret", x => x.Id);
+                    table.PrimaryKey("PK_EnvironmentSecrets", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_EnvironmentSecret_ProjectEnvironments_EnvironmentId",
-                        column: x => x.EnvironmentId,
+                        name: "FK_EnvironmentSecrets_ProjectEnvironments_ProjectEnvironmentId",
+                        column: x => x.ProjectEnvironmentId,
                         principalTable: "ProjectEnvironments",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_EnvironmentSecret_Tenants_TenantId",
+                        name: "FK_EnvironmentSecrets_Tenants_TenantId",
                         column: x => x.TenantId,
                         principalTable: "Tenants",
                         principalColumn: "Id",
@@ -232,15 +260,15 @@ namespace VeraFlag.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_ApiKeys_EnvironmentId",
-                table: "ApiKeys",
-                column: "EnvironmentId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_ApiKeys_KeyHash",
                 table: "ApiKeys",
                 column: "KeyHash",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ApiKeys_ProjectEnvironmentId",
+                table: "ApiKeys",
+                column: "ProjectEnvironmentId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ApiKeys_TenantId",
@@ -248,14 +276,24 @@ namespace VeraFlag.Infrastructure.Migrations
                 column: "TenantId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_EnvironmentSecret_EnvironmentId_Key",
-                table: "EnvironmentSecret",
-                columns: new[] { "EnvironmentId", "Key" },
+                name: "IX_AuditLogs_TenantId_ResourceType_ResourceId",
+                table: "AuditLogs",
+                columns: new[] { "TenantId", "ResourceType", "ResourceId" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AuditLogs_TenantId_Timestamp",
+                table: "AuditLogs",
+                columns: new[] { "TenantId", "Timestamp" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_EnvironmentSecrets_ProjectEnvironmentId_Key",
+                table: "EnvironmentSecrets",
+                columns: new[] { "ProjectEnvironmentId", "Key" },
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_EnvironmentSecret_TenantId",
-                table: "EnvironmentSecret",
+                name: "IX_EnvironmentSecrets_TenantId",
+                table: "EnvironmentSecrets",
                 column: "TenantId");
 
             migrationBuilder.CreateIndex(
@@ -308,9 +346,9 @@ namespace VeraFlag.Infrastructure.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_Users_TenantId_UserName",
+                name: "IX_Users_TenantId_Username",
                 table: "Users",
-                columns: new[] { "TenantId", "UserName" },
+                columns: new[] { "TenantId", "Username" },
                 unique: true);
         }
 
@@ -321,7 +359,10 @@ namespace VeraFlag.Infrastructure.Migrations
                 name: "ApiKeys");
 
             migrationBuilder.DropTable(
-                name: "EnvironmentSecret");
+                name: "AuditLogs");
+
+            migrationBuilder.DropTable(
+                name: "EnvironmentSecrets");
 
             migrationBuilder.DropTable(
                 name: "FeatureFlagEnvironmentValues");

@@ -44,10 +44,20 @@ public static class AuthenticationExtensions
             {
                 OnMessageReceived = context =>
                 {
+                    // Check HttpOnly Cookie for JWT
                     if (context.Request.Cookies.TryGetValue("accessToken", out string? cookieToken))
                     {
                         context.Token = cookieToken;
                     }
+
+                    // Check query string for SignalR WebSocket handshakes
+                    var accessToken = context.Request.Query["access_token"];
+                    PathString path = context.HttpContext.Request.Path;
+                    if (!string.IsNullOrWhiteSpace(accessToken) && path.StartsWithSegments("/hubs"))
+                    {
+                        context.Token = cookieToken;
+                    }
+
                     return Task.CompletedTask;
                 }
             };

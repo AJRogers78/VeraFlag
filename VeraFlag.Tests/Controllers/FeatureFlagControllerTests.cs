@@ -1,15 +1,13 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.EntityFrameworkCore;
+using Moq;
 using VeraFlag.Domain.Entities;
-using VeraFlag.Domain.Exceptions;
 using VeraFlag.Infrastructure.Data;
 using VeraFlag.Infrastructure.Interfaces;
 using VeraFlag.WebApi.Controllers;
 using VeraFlag.WebApi.DTOs;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Moq;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
+using VeraFlag.WebApi.Hubs;
 using Xunit;
 
 namespace VeraFlag.Tests.Controllers;
@@ -26,6 +24,31 @@ public class FeatureFlagControllerTests
             .Options;
 
         return new VeraFlagDbContext(options, tenantProviderMock.Object);
+    }
+
+    private static (Mock<IHubContext<FlagHub, IFlagUpdateClient>> HubContextMock, Mock<IFlagUpdateClient> ClientMock) CreateHubContextMock()
+    {
+        Mock<IHubContext<FlagHub, IFlagUpdateClient>> hubContextMock = new();
+        Mock<IHubClients<IFlagUpdateClient>> mockClients = new();
+        Mock<IFlagUpdateClient> mockClient = new();
+
+        hubContextMock
+            .Setup(x => x.Clients)
+            .Returns(mockClients.Object);
+
+        mockClients
+            .Setup(x => x.Group(It.IsAny<string>()))
+            .Returns(mockClient.Object);
+
+        return (hubContextMock, mockClient);
+    }
+
+    private static FeatureFlagsController CreateController(
+        VeraFlagDbContext dbContext,
+        IHubContext<FlagHub, IFlagUpdateClient>? hubContext = null)
+    {
+        IHubContext<FlagHub, IFlagUpdateClient> resolvedHubContext = hubContext ?? CreateHubContextMock().HubContextMock.Object;
+        return new FeatureFlagsController(dbContext, resolvedHubContext);
     }
 
     // ===============================================
@@ -72,7 +95,7 @@ public class FeatureFlagControllerTests
         await dbContext.Projects.AddAsync(project);
         await dbContext.SaveChangesWithoutGuardAsync();
 
-        FeatureFlagsController controller = new(dbContext);
+        FeatureFlagsController controller = CreateController(dbContext);
 
         // Act
         IActionResult actionResult = await controller.GetFlags(project.Id);
@@ -94,7 +117,7 @@ public class FeatureFlagControllerTests
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
         VeraFlagDbContext dbContext = CreateDbContext(activeTenantId);
-        FeatureFlagsController controller = new(dbContext);
+        FeatureFlagsController controller = CreateController(dbContext);
 
         // Act
         IActionResult actionResult = await controller.GetFlags(Guid.NewGuid());
@@ -125,7 +148,7 @@ public class FeatureFlagControllerTests
         await dbContext.Projects.AddAsync(foreignProject);
         await dbContext.SaveChangesWithoutGuardAsync();
 
-        FeatureFlagsController controller = new(dbContext);
+        FeatureFlagsController controller = CreateController(dbContext);
 
         // Act
         IActionResult actionResult = await controller.GetFlags(foreignProject.Id);
@@ -171,7 +194,7 @@ public class FeatureFlagControllerTests
         await dbContext.FeatureFlags.AddAsync(flag);
         await dbContext.SaveChangesWithoutGuardAsync();
 
-        FeatureFlagsController controller = new(dbContext);
+        FeatureFlagsController controller = CreateController(dbContext);
 
         // Act
         IActionResult actionResult = await controller.GetFlagById(project.Id, flagId);
@@ -192,7 +215,7 @@ public class FeatureFlagControllerTests
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
         VeraFlagDbContext dbContext = CreateDbContext(activeTenantId);
-        FeatureFlagsController controller = new(dbContext);
+        FeatureFlagsController controller = CreateController(dbContext);
 
         // Act
         IActionResult actionResult = await controller.GetFlagById(Guid.NewGuid(), Guid.NewGuid());
@@ -229,7 +252,7 @@ public class FeatureFlagControllerTests
         await dbContext.Projects.AddAsync(project);
         await dbContext.SaveChangesWithoutGuardAsync();
 
-        FeatureFlagsController controller = new(dbContext);
+        FeatureFlagsController controller = CreateController(dbContext);
         CreateFeatureFlagRequest request = new()
         {
             Key = "  USE_V2_CHECKOUT  ",
@@ -286,7 +309,7 @@ public class FeatureFlagControllerTests
         await dbContext.FeatureFlags.AddAsync(existingFlag);
         await dbContext.SaveChangesWithoutGuardAsync();
 
-        FeatureFlagsController controller = new(dbContext);
+        FeatureFlagsController controller = CreateController(dbContext);
         CreateFeatureFlagRequest request = new()
         {
             Key = "EXISTING_FLAG",
@@ -309,7 +332,7 @@ public class FeatureFlagControllerTests
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
         VeraFlagDbContext dbContext = CreateDbContext(activeTenantId);
-        FeatureFlagsController controller = new(dbContext);
+        FeatureFlagsController controller = CreateController(dbContext);
 
         CreateFeatureFlagRequest request = new()
         {
@@ -344,7 +367,7 @@ public class FeatureFlagControllerTests
         await dbContext.Projects.AddAsync(project);
         await dbContext.SaveChangesWithoutGuardAsync();
 
-        FeatureFlagsController controller = new(dbContext);
+        FeatureFlagsController controller = CreateController(dbContext);
         CreateFeatureFlagRequest request = new()
         {
             Key = "new_flag",
@@ -394,7 +417,7 @@ public class FeatureFlagControllerTests
         await dbContext.FeatureFlags.AddAsync(flag);
         await dbContext.SaveChangesWithoutGuardAsync();
 
-        FeatureFlagsController controller = new(dbContext);
+        FeatureFlagsController controller = CreateController(dbContext);
         UpdateFeatureFlagRequest request = new()
         {
             Name = "Updated Stripe Integration",
@@ -422,7 +445,7 @@ public class FeatureFlagControllerTests
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
         VeraFlagDbContext dbContext = CreateDbContext(activeTenantId);
-        FeatureFlagsController controller = new(dbContext);
+        FeatureFlagsController controller = CreateController(dbContext);
 
         UpdateFeatureFlagRequest request = new()
         {
@@ -493,7 +516,8 @@ public class FeatureFlagControllerTests
         await dbContext.FeatureFlagEnvironmentValues.AddAsync(envValue);
         await dbContext.SaveChangesWithoutGuardAsync();
 
-        FeatureFlagsController controller = new(dbContext);
+        (Mock<IHubContext<FlagHub, IFlagUpdateClient>> hubContextMock, Mock<IFlagUpdateClient> clientMock) = CreateHubContextMock();
+        FeatureFlagsController controller = CreateController(dbContext, hubContextMock.Object);
         SetEnvironmentFlagValueRequest request = new()
         {
             IsEnabled = true,
@@ -516,6 +540,13 @@ public class FeatureFlagControllerTests
         Assert.True(dbValue.IsEnabled);
         Assert.Equal("true", dbValue.Value);
         Assert.Equal("[{\"rule\":\"beta-users\"}]", dbValue.TargetRulesJson);
+
+        clientMock.Verify(c => c.OnFlagUpdated(
+            environment.Id,
+            flag.Key,
+            true,
+            "true"
+        ), Times.Once);
     }
 
     [Fact]
@@ -556,7 +587,7 @@ public class FeatureFlagControllerTests
         await dbContext.FeatureFlags.AddAsync(flag);
         await dbContext.SaveChangesWithoutGuardAsync();
 
-        FeatureFlagsController controller = new(dbContext);
+        FeatureFlagsController controller = CreateController(dbContext);
         SetEnvironmentFlagValueRequest request = new()
         {
             IsEnabled = true,
@@ -585,7 +616,7 @@ public class FeatureFlagControllerTests
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
         VeraFlagDbContext dbContext = CreateDbContext(activeTenantId);
-        FeatureFlagsController controller = new(dbContext);
+        FeatureFlagsController controller = CreateController(dbContext);
 
         SetEnvironmentFlagValueRequest request = new()
         {
@@ -630,7 +661,7 @@ public class FeatureFlagControllerTests
         await dbContext.FeatureFlags.AddAsync(flag);
         await dbContext.SaveChangesWithoutGuardAsync();
 
-        FeatureFlagsController controller = new(dbContext);
+        FeatureFlagsController controller = CreateController(dbContext);
         SetEnvironmentFlagValueRequest request = new()
         {
             IsEnabled = true,
@@ -677,7 +708,7 @@ public class FeatureFlagControllerTests
         await dbContext.FeatureFlags.AddAsync(flag);
         await dbContext.SaveChangesWithoutGuardAsync();
 
-        FeatureFlagsController controller = new(dbContext);
+        FeatureFlagsController controller = CreateController(dbContext);
 
         // Act
         IActionResult actionResult = await controller.DeleteFlag(project.Id, flag.Id);
@@ -698,7 +729,7 @@ public class FeatureFlagControllerTests
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
         VeraFlagDbContext dbContext = CreateDbContext(activeTenantId);
-        FeatureFlagsController controller = new(dbContext);
+        FeatureFlagsController controller = CreateController(dbContext);
 
         // Act
         IActionResult actionResult = await controller.DeleteFlag(Guid.NewGuid(), Guid.NewGuid());

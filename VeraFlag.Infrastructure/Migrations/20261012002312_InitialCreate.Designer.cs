@@ -12,15 +12,15 @@ using VeraFlag.Infrastructure.Data;
 namespace VeraFlag.Infrastructure.Migrations
 {
     [DbContext(typeof(VeraFlagDbContext))]
-    [Migration("20260804004258_AddAuditLogsTable")]
-    partial class AddAuditLogsTable
+    [Migration("20261012002312_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.10")
+                .HasAnnotation("ProductVersion", "10.0.12")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);

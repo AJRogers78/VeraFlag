@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeraFlag.Domain.Entities;
@@ -34,6 +35,7 @@ public class SeedController(VeraFlagDbContext dbContext) : ControllerBase
             IsActive = true
         };
 
+        PasswordHasher<User> passwordHasher = new();
         User adminUser = new()
         {
             Id = Guid.NewGuid(),
@@ -42,11 +44,12 @@ public class SeedController(VeraFlagDbContext dbContext) : ControllerBase
             LastName = "Developer",
             Email = "admin@VeraFlag.local",
             Username = "admin",
-            PasswordHash = "",
+            PasswordHash = string.Empty,
             Role = "Owner",
             IsActive = true,
             CreatedAt = DateTime.UtcNow
         };
+        adminUser.PasswordHash = passwordHasher.HashPassword(adminUser, "Admin123!");
 
         Project project = new()
         {
@@ -110,7 +113,9 @@ public class SeedController(VeraFlagDbContext dbContext) : ControllerBase
             Message = "VeraFlag database successfully initialized!",
             TenantId = tenantId,
             Environment = "dev",
-            RawApiKey = rawDevApiKey
+            RawApiKey = rawDevApiKey,
+            AdminEmail = "admin@veraflag.local",
+            AdminPassword = "Admin123!"
         });
     }
 

@@ -30,7 +30,8 @@ public static class HealthCheckExtensions
                     entries = report.Entries.Select(e => new
                     {
                         dependency = e.Key,
-                        status = e.Value.Duration.TotalMicroseconds,
+                        status = e.Value.Status.ToString(),
+                        durationMs = e.Value.Duration.TotalMilliseconds,
                         error = e.Value.Exception?.Message
                     })
                 };

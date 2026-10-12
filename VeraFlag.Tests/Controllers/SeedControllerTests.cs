@@ -1,9 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Moq;
-using System;
-using System.Linq;
-using System.Threading.Tasks;
 using VeraFlag.Domain.Entities;
 using VeraFlag.Infrastructure.Data;
 using VeraFlag.Infrastructure.Interfaces;
@@ -47,6 +44,7 @@ public class SeedControllerTests
         User? adminUser = await dbContext.Users.IgnoreQueryFilters().FirstOrDefaultAsync(u => u.Email == "admin@VeraFlag.local");
         Assert.NotNull(adminUser);
         Assert.Equal("Owner", adminUser.Role);
+        Assert.False(string.IsNullOrEmpty(adminUser.PasswordHash));
 
         Project? project = await dbContext.Projects.IgnoreQueryFilters().FirstOrDefaultAsync(p => p.Slug == "VeraFlag-platform");
         Assert.NotNull(project);

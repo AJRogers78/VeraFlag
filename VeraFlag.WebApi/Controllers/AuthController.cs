@@ -18,7 +18,7 @@ public class AuthController(VeraFlagDbContext dbContext, IAuthService authServic
     // =================================================
     // POST: Login (Returns JWT + Sets HttpOnly Cookie)
     // =================================================
-    [HttpPost("Login")]
+    [HttpPost("login")]
     [EnableRateLimiting("auth-strict")]
     public async Task<IActionResult> Login([FromBody] LoginRequest req)
     {
@@ -27,7 +27,7 @@ public class AuthController(VeraFlagDbContext dbContext, IAuthService authServic
         // Query across all tenants bypassing query filter during auth
         User? user = await _dbContext.Users
             .IgnoreQueryFilters()
-            .FirstOrDefaultAsync(u => u.Email == cleanInput || u.Username == cleanInput);
+            .FirstOrDefaultAsync(u => u.Email.ToLower() == cleanInput || u.Username.ToLower() == cleanInput);
 
         if (user is null || !user.IsActive)
         {
@@ -50,9 +50,9 @@ public class AuthController(VeraFlagDbContext dbContext, IAuthService authServic
             });
         }
 
-        // Update login metadata
+        // Update login metadata (using SaveChangesWithoutGuardAsync because user has not established tenant context yet)
         user.LastLoginAt = DateTime.UtcNow;
-        await _dbContext.SaveChangesAsync();
+        await _dbContext.SaveChangesWithoutGuardAsync();
 
         // Generate Access Token and Refresh Token
         (string accessToken, int expiresIn) = _authService.GenerateJwtToken(user);
@@ -107,7 +107,7 @@ public class AuthController(VeraFlagDbContext dbContext, IAuthService authServic
     // ==================================================
     // POST: Revoke Token (Logout)
     // ==================================================
-    [HttpPost("Logout")]
+    [HttpPost("logout")]
     public IActionResult Logout()
     {
         Response.Cookies.Delete("refreshToken", new CookieOptions

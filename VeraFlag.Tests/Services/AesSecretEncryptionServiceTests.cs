@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using Microsoft.Extensions.Configuration;
 using VeraFlag.Infrastructure.Services;
 using Xunit;
@@ -76,7 +75,7 @@ public class AesSecretEncryptionServiceTests
         string result = _service.Decrypt(tamperedCipher);
 
         // Should return empty string as the tag validation will fail
-        Assert.Equal(string.Empty, result); 
+        Assert.Equal(string.Empty, result);
     }
 
     // Sad Path

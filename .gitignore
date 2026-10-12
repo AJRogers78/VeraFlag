@@ -365,4 +365,12 @@ FodyWeavers.xsd
 appsettings.json.*
 /VeraFlag.WebApi/appsettings.json
 /VeraFlag.WebApi/appsettings.Development.json
-/VeraFlag.Infrastructure/Migrations
+
+/VeraFlag.Domain/bin
+/VeraFlag.Domain/obj
+/VeraFlag.Infrastructure/bin
+/VeraFlag.Infrastructure/obj
+/VeraFlag.WebApi/bin
+/VeraFlag.WebApi/obj
+/VeraFlag.Tests/bin
+/VeraFlag.Tests/obj

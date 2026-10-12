@@ -1,18 +1,24 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using VeraFlag.Domain.Entities;
 using VeraFlag.Infrastructure.Data;
 using VeraFlag.WebApi.DTOs;
+using VeraFlag.WebApi.Hubs;
 
 namespace VeraFlag.WebApi.Controllers;
 
 [ApiController]
 [Route("api/projects/{projectId:guid}/[controller]")]
 [Authorize(Policy = "RequireMember")]
-public class FeatureFlagsController(VeraFlagDbContext dbContext) : ControllerBase
+public class FeatureFlagsController(
+    VeraFlagDbContext dbContext,
+    IHubContext<FlagHub, IFlagUpdateClient> hubContext
+) : ControllerBase
 {
     private readonly VeraFlagDbContext _dbContext = dbContext;
+    private readonly IHubContext<FlagHub, IFlagUpdateClient> _hubContext = hubContext;
 
     // ===============================================
     // GET: List All Flags for a Project
@@ -237,6 +243,15 @@ public class FeatureFlagsController(VeraFlagDbContext dbContext) : ControllerBas
         }
 
         await _dbContext.SaveChangesAsync();
+
+        // Broadcast update in real time to all connected Next.js dashboards
+        string groupName = $"tenant:{flag.TenantId}:env:{environmentId}";
+        await _hubContext.Clients.Group(groupName).OnFlagUpdated(
+            environmentId: environmentId,
+            flagKey: flag.Key,
+            isEnabled: req.IsEnabled,
+            value: req.Value
+        );
 
         return Ok(new ApiResponse<string>
         {
