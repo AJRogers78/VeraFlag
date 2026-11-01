@@ -24,7 +24,7 @@ public class VeraFlagDbContextFactory : IDesignTimeDbContextFactory<VeraFlagDbCo
             .Build();
 
         string connectionString = configuration.GetConnectionString("DefaultConnection")
-            ?? "Host=localhost;Port=5432;Database=VeraFlag_db;Username=postgres;Password=postgres";
+            ?? throw new InvalidOperationException("DefaultConnection is missing in configuration.");
 
         DbContextOptionsBuilder<VeraFlagDbContext> optionsBuilder = new();
         optionsBuilder.UseNpgsql(connectionString);
