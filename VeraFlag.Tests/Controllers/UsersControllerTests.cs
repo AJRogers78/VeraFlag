@@ -46,7 +46,7 @@ public class UsersControllerTests
     // GET: List All Team Users
     // ==============================================
     [Fact]
-    public async Task GetUsers_ReturnsOk_WithPayloadForActiveTenant()
+    public async Task GetUsersReturnsOkWithPayloadForActiveTenant()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -105,7 +105,7 @@ public class UsersControllerTests
     }
 
     [Fact]
-    public async Task GetUsers_EnforcesTenantIsolation()
+    public async Task GetUsersEnforcesTenantIsolation()
     {
         // Arrange
         Guid tenantAId = Guid.NewGuid();
@@ -169,7 +169,7 @@ public class UsersControllerTests
     // GET: Single User By ID
     // ==============================================
     [Fact]
-    public async Task GetUserById_ReturnsUser_WhenFoundForActiveTenant()
+    public async Task GetUserByIdReturnsUserWhenFoundForActiveTenant()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -215,7 +215,7 @@ public class UsersControllerTests
     }
 
     [Fact]
-    public async Task GetUserById_ReturnsNotFound_WhenUserDoesNotExistOrBelongsToAnotherTenant()
+    public async Task GetUserByIdReturnsNotFoundWhenUserDoesNotExistOrBelongsToAnotherTenant()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -262,7 +262,7 @@ public class UsersControllerTests
     // POST: Create User
     // ==============================================
     [Fact]
-    public async Task CreateUser_ReturnsCreated_WhenValidRequest()
+    public async Task CreateUserReturnsCreatedWhenValidRequest()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -304,7 +304,7 @@ public class UsersControllerTests
     }
 
     [Fact]
-    public async Task CreateUser_ReturnsBadRequest_WhenEmailAlreadyExists()
+    public async Task CreateUserReturnsBadRequestWhenEmailAlreadyExists()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -357,7 +357,7 @@ public class UsersControllerTests
     }
 
     [Fact]
-    public async Task CreateUser_ReturnsBadRequest_WhenUsernameAlreadyExists()
+    public async Task CreateUserReturnsBadRequestWhenUsernameAlreadyExists()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -410,7 +410,7 @@ public class UsersControllerTests
     }
 
     [Fact]
-    public async Task CreateUser_ThrowsTenantContextMissingException_WhenTenantIdMissing()
+    public async Task CreateUserThrowsTenantContextMissingExceptionWhenTenantIdMissing()
     {
         // Arrange
         Mock<ITenantProvider> tenantProviderMock = new();
@@ -445,7 +445,7 @@ public class UsersControllerTests
     // PUT: Update User Metadata
     // ==============================================
     [Fact]
-    public async Task UpdateUser_ReturnsOk_WhenValidRequest()
+    public async Task UpdateUserReturnsOkWhenValidRequest()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -503,7 +503,7 @@ public class UsersControllerTests
     }
 
     [Fact]
-    public async Task UpdateUser_ReturnsForbidden_WhenMemberUpdatesAnotherUser()
+    public async Task UpdateUserReturnsForbiddenWhenMemberUpdatesAnotherUser()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -554,7 +554,7 @@ public class UsersControllerTests
     }
 
     [Fact]
-    public async Task UpdateUser_ReturnsOk_WhenAdminUpdatesAnotherUser()
+    public async Task UpdateUserReturnsOkWhenAdminUpdatesAnotherUser()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -605,7 +605,7 @@ public class UsersControllerTests
     }
 
     [Fact]
-    public async Task UpdateUser_ReturnsNotFound_WhenUserDoesNotExist()
+    public async Task UpdateUserReturnsNotFoundWhenUserDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -640,7 +640,7 @@ public class UsersControllerTests
     // PATCH: Update User Role
     // ==============================================
     [Fact]
-    public async Task UpdateUserRole_ReturnsOk_WhenValidRequest()
+    public async Task UpdateUserRoleReturnsOkWhenValidRequest()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -690,7 +690,7 @@ public class UsersControllerTests
     }
 
     [Fact]
-    public async Task UpdateUserRole_ReturnsNotFound_WhenUserDoesNotExist()
+    public async Task UpdateUserRoleReturnsNotFoundWhenUserDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -724,7 +724,7 @@ public class UsersControllerTests
     // DELETE: Soft Deactivate User
     // ==============================================
     [Fact]
-    public async Task DeactivateUser_ReturnsOk_WhenUserExists()
+    public async Task DeactivateUserReturnsOkWhenUserExists()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -771,7 +771,7 @@ public class UsersControllerTests
     }
 
     [Fact]
-    public async Task DeactivateUser_ReturnsNotFound_WhenUserDoesNotExist()
+    public async Task DeactivateUserReturnsNotFoundWhenUserDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();

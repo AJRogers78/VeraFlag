@@ -16,7 +16,7 @@ public class ProjectsControllerTests
     // GET: App Projects
     // =====================================
     [Fact]
-    public async Task GetAllProjects_ReturnsOk_WithPayloadForActiveTenant()
+    public async Task GetAllProjectsReturnsOkWithPayloadForActiveTenant()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -67,7 +67,7 @@ public class ProjectsControllerTests
     }
 
     [Fact]
-    public async Task GetAllProjects_EnforcesTenantIsolation()
+    public async Task GetAllProjectsEnforcesTenantIsolation()
     {
         // Arrange
         Guid tenantAId = Guid.NewGuid();
@@ -134,7 +134,7 @@ public class ProjectsControllerTests
     // GET: Project By ID
     // =====================================
     [Fact]
-    public async Task GetProjectById_ReturnsProject_WhenFoundForActiveTenant()
+    public async Task GetProjectByIdReturnsProjectWhenFoundForActiveTenant()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -174,7 +174,7 @@ public class ProjectsControllerTests
     }
 
     [Fact]
-    public async Task GetProjectById_ReturnsNotFound_WhenProjectDoesNotExist()
+    public async Task GetProjectByIdReturnsNotFoundWhenProjectDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -200,7 +200,7 @@ public class ProjectsControllerTests
     }
 
     [Fact]
-    public async Task GetProjectById_ReturnsNotFound_WhenProjectDoesNotExistForActiveTenant()
+    public async Task GetProjectByIdReturnsNotFoundWhenProjectDoesNotExistForActiveTenant()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -243,7 +243,7 @@ public class ProjectsControllerTests
     // POST: Create Project
     // =====================================
     [Fact]
-    public async Task CreateProject_ReturnsCreated_WhenValidRequest()
+    public async Task CreateProjectReturnsCreatedWhenValidRequest()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -291,7 +291,7 @@ public class ProjectsControllerTests
     }
 
     [Fact]
-    public async Task CreateProject_ReturnsBadRequest_WhenSlugExists()
+    public async Task CreateProjectReturnsBadRequestWhenSlugExists()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -350,7 +350,7 @@ public class ProjectsControllerTests
     // PUT: Update Project
     // =====================================
     [Fact]
-    public async Task UpdateProject_ReturnsOk_WhenValidRequest()
+    public async Task UpdateProjectReturnsOkWhenValidRequest()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -413,7 +413,7 @@ public class ProjectsControllerTests
     }
 
     [Fact]
-    public async Task UpdateProject_ReturnsNotFound_WhenProjectDoesNotExist()
+    public async Task UpdateProjectReturnsNotFoundWhenProjectDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -455,7 +455,7 @@ public class ProjectsControllerTests
     }
 
     [Fact]
-    public async Task DeleteProject_ReturnsDeleted_WhenProjectExists()
+    public async Task DeleteProjectReturnsDeletedWhenProjectExists()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();

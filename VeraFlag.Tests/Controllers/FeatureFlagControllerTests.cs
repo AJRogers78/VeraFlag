@@ -55,7 +55,7 @@ public class FeatureFlagControllerTests
     // GET: List All Flags for a Project
     // ===============================================
     [Fact]
-    public async Task GetFlags_ReturnsOk_WithFlagsForProject()
+    public async Task GetFlagsReturnsOkWithFlagsForProject()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -112,7 +112,7 @@ public class FeatureFlagControllerTests
     }
 
     [Fact]
-    public async Task GetFlags_ReturnsNotFound_WhenProjectDoesNotExist()
+    public async Task GetFlagsReturnsNotFoundWhenProjectDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -130,7 +130,7 @@ public class FeatureFlagControllerTests
     }
 
     [Fact]
-    public async Task GetFlags_EnforcesTenantIsolation()
+    public async Task GetFlagsEnforcesTenantIsolation()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -163,7 +163,7 @@ public class FeatureFlagControllerTests
     // GET: Single Flag By ID
     // ===============================================
     [Fact]
-    public async Task GetFlagById_ReturnsOk_WhenFlagExists()
+    public async Task GetFlagByIdReturnsOkWhenFlagExists()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -210,7 +210,7 @@ public class FeatureFlagControllerTests
     }
 
     [Fact]
-    public async Task GetFlagById_ReturnsNotFound_WhenFlagDoesNotExist()
+    public async Task GetFlagByIdReturnsNotFoundWhenFlagDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -230,7 +230,7 @@ public class FeatureFlagControllerTests
     // POST: Create Feature Flag
     // ===============================================
     [Fact]
-    public async Task CreateFlag_ReturnsCreatedAtAction_AndInitializesEnvironmentValues()
+    public async Task CreateFlagReturnsCreatedAtActionAndInitializesEnvironmentValues()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -282,7 +282,7 @@ public class FeatureFlagControllerTests
     }
 
     [Fact]
-    public async Task CreateFlag_ReturnsBadRequest_WhenKeyAlreadyExistsInProject()
+    public async Task CreateFlagReturnsBadRequestWhenKeyAlreadyExistsInProject()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -327,7 +327,7 @@ public class FeatureFlagControllerTests
     }
 
     [Fact]
-    public async Task CreateFlag_ReturnsNotFound_WhenProjectDoesNotExist()
+    public async Task CreateFlagReturnsNotFoundWhenProjectDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -350,7 +350,7 @@ public class FeatureFlagControllerTests
     }
 
     [Fact]
-    public async Task CreateFlag_ReturnsNotFound_WhenTenantContextNotProvided()
+    public async Task CreateFlagReturnsNotFoundWhenTenantContextNotProvided()
     {
         // Arrange
         VeraFlagDbContext dbContext = CreateDbContext(null); // Blank tenant context
@@ -387,7 +387,7 @@ public class FeatureFlagControllerTests
     // PUT: Update Feature Flag
     // ===============================================
     [Fact]
-    public async Task UpdateFlag_ReturnsOk_WhenFlagExists()
+    public async Task UpdateFlagReturnsOkWhenFlagExists()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -440,7 +440,7 @@ public class FeatureFlagControllerTests
     }
 
     [Fact]
-    public async Task UpdateFlag_ReturnsNotFound_WhenFlagDoesNotExist()
+    public async Task UpdateFlagReturnsNotFoundWhenFlagDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -467,7 +467,7 @@ public class FeatureFlagControllerTests
     // PUT: Toggle / Set Environment Flag Value
     // ===============================================
     [Fact]
-    public async Task SetEnvironmentFlagValue_UpdatesExistingEnvironmentValue_ReturnsOk()
+    public async Task SetEnvironmentFlagValueUpdatesExistingEnvironmentValueReturnsOk()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -550,7 +550,7 @@ public class FeatureFlagControllerTests
     }
 
     [Fact]
-    public async Task SetEnvironmentFlagValue_InsertsMissingEnvironmentValue_ReturnsOk()
+    public async Task SetEnvironmentFlagValueInsertsMissingEnvironmentValueReturnsOk()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -611,7 +611,7 @@ public class FeatureFlagControllerTests
     }
 
     [Fact]
-    public async Task SetEnvironmentFlagValue_ReturnsNotFound_WhenFlagDoesNotExist()
+    public async Task SetEnvironmentFlagValueReturnsNotFoundWhenFlagDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -634,7 +634,7 @@ public class FeatureFlagControllerTests
     }
 
     [Fact]
-    public async Task SetEnvironmentFlagValue_ReturnsNotFound_WhenEnvironmentDoesNotExistInProject()
+    public async Task SetEnvironmentFlagValueReturnsNotFoundWhenEnvironmentDoesNotExistInProject()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -681,7 +681,7 @@ public class FeatureFlagControllerTests
     // DELETE: Delete Flag
     // ============================================
     [Fact]
-    public async Task DeleteFlag_ReturnsOk_WhenFlagExists()
+    public async Task DeleteFlagReturnsOkWhenFlagExists()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -724,7 +724,7 @@ public class FeatureFlagControllerTests
     }
 
     [Fact]
-    public async Task DeleteFlag_ReturnsNotFound_WhenFlagDoesNotExist()
+    public async Task DeleteFlagReturnsNotFoundWhenFlagDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();

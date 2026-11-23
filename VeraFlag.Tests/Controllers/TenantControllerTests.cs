@@ -28,7 +28,7 @@ public class TenantControllerTests
     // GET: Get Current Tenant Organization Profile
     // ==============================================
     [Fact]
-    public async Task GetTenantProfile_ReturnsOk_WithTenantDetailsAndCounts()
+    public async Task GetTenantProfileReturnsOkWithTenantDetailsAndCounts()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -93,7 +93,7 @@ public class TenantControllerTests
     }
 
     [Fact]
-    public async Task GetTenantProfile_ReturnsBadRequest_WhenTenantContextMissingOrEmpty()
+    public async Task GetTenantProfileReturnsBadRequestWhenTenantContextMissingOrEmpty()
     {
         // Arrange
         Mock<ITenantProvider> tenantProviderMock = new();
@@ -117,7 +117,7 @@ public class TenantControllerTests
     }
 
     [Fact]
-    public async Task GetTenantProfile_ReturnsNotFound_WhenTenantDoesNotExistInDb()
+    public async Task GetTenantProfileReturnsNotFoundWhenTenantDoesNotExistInDb()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -145,7 +145,7 @@ public class TenantControllerTests
     // PUT: Update Organization Details
     // ==============================================
     [Fact]
-    public async Task UpdateTenant_ReturnsOk_WithUpdatedOrganizationName()
+    public async Task UpdateTenantReturnsOkWithUpdatedOrganizationName()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -193,7 +193,7 @@ public class TenantControllerTests
     }
 
     [Fact]
-    public async Task UpdateTenant_ReturnsBadRequest_WhenTenantContextMissing()
+    public async Task UpdateTenantReturnsBadRequestWhenTenantContextMissing()
     {
         // Arrange
         Mock<ITenantProvider> tenantProviderMock = new();
@@ -217,7 +217,7 @@ public class TenantControllerTests
     }
 
     [Fact]
-    public async Task UpdateTenant_ReturnsNotFound_WhenTenantDoesNotExist()
+    public async Task UpdateTenantReturnsNotFoundWhenTenantDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -245,7 +245,7 @@ public class TenantControllerTests
     // PUT: Upgrade or Downgrade Subscription Tier
     // =======================================================
     [Fact]
-    public async Task UpdateSubscription_ReturnsOk_WithSuccessMessage()
+    public async Task UpdateSubscriptionReturnsOkWithSuccessMessage()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -290,7 +290,7 @@ public class TenantControllerTests
     }
 
     [Fact]
-    public async Task UpdateSubscription_ReturnsBadRequest_WhenTenantContextMissing()
+    public async Task UpdateSubscriptionReturnsBadRequestWhenTenantContextMissing()
     {
         // Arrange
         Mock<ITenantProvider> tenantProviderMock = new();
@@ -314,7 +314,7 @@ public class TenantControllerTests
     }
 
     [Fact]
-    public async Task UpdateSubscription_ReturnsNotFound_WhenTenantDoesNotExist()
+    public async Task UpdateSubscriptionReturnsNotFoundWhenTenantDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -342,7 +342,7 @@ public class TenantControllerTests
     // POST: Public Registration / Tenant Signup
     // =======================================================
     [Fact]
-    public async Task RegisterTenant_ReturnsCreatedAtAction_WithTenantUserAndApiKey()
+    public async Task RegisterTenantReturnsCreatedAtActionWithTenantUserAndApiKey()
     {
         // Arrange
         Mock<ITenantProvider> tenantProviderMock = new();
@@ -399,7 +399,7 @@ public class TenantControllerTests
     }
 
     [Fact]
-    public async Task RegisterTenant_ReturnsBadRequest_WhenEmailAlreadyExistsGlobally()
+    public async Task RegisterTenantReturnsBadRequestWhenEmailAlreadyExistsGlobally()
     {
         // Arrange
         Guid existingTenantId = Guid.NewGuid();
@@ -449,7 +449,7 @@ public class TenantControllerTests
     }
 
     [Fact]
-    public async Task RegisterTenant_ReturnsBadRequest_WhenUsernameAlreadyExistsGlobally()
+    public async Task RegisterTenantReturnsBadRequestWhenUsernameAlreadyExistsGlobally()
     {
         // Arrange
         Guid existingTenantId = Guid.NewGuid();

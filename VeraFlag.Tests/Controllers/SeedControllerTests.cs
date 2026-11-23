@@ -24,7 +24,7 @@ public class SeedControllerTests
     }
 
     [Fact]
-    public async Task SeedDevelopmentDatabase_FirstExecution_SeedsTenantUserProjectAndApiKey()
+    public async Task SeedDevelopmentDatabaseFirstExecutionSeedsTenantUserProjectAndApiKey()
     {
         // Arrange
         VeraFlagDbContext dbContext = CreateDbContext();
@@ -61,7 +61,7 @@ public class SeedControllerTests
     }
 
     [Fact]
-    public async Task SeedDevelopmentDatabase_SecondExecution_ReturnsBadRequest()
+    public async Task SeedDevelopmentDatabaseSecondExecutionReturnsBadRequest()
     {
         // Arrange
         VeraFlagDbContext dbContext = CreateDbContext();

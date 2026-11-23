@@ -31,7 +31,7 @@ public class SecretsControllerTests
     {
         Mock<ISecretEncryptionService> mock = new();
         mock.Setup(s => s.Encrypt(It.IsAny<string>())).Returns((string input) => $"encrypted_{input}");
-        mock.Setup(s => s.Decrypt(It.IsAny<string>())).Returns((string input) => input.StartsWith("encrypted_") ? input["encrypted_".Length..] : input);
+        mock.Setup(s => s.Decrypt(It.IsAny<string>())).Returns((string input) => input.StartsWith("encrypted_", StringComparison.Ordinal) ? input["encrypted_".Length..] : input);
         return mock;
     }
 
@@ -66,7 +66,7 @@ public class SecretsControllerTests
     // GET: List Secrets for Environment
     // ==================================================
     [Fact]
-    public async Task GetSecrets_ReturnsOk_WithDecryptedSecretsForEnvironment()
+    public async Task GetSecretsReturnsOkWithDecryptedSecretsForEnvironment()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -122,7 +122,7 @@ public class SecretsControllerTests
     }
 
     [Fact]
-    public async Task GetSecrets_ReturnsNotFound_WhenEnvironmentDoesNotExist()
+    public async Task GetSecretsReturnsNotFoundWhenEnvironmentDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -141,7 +141,7 @@ public class SecretsControllerTests
     }
 
     [Fact]
-    public async Task GetSecrets_EnforcesTenantIsolation()
+    public async Task GetSecretsEnforcesTenantIsolation()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -175,7 +175,7 @@ public class SecretsControllerTests
     // GET: Specific Secret By ID
     // ==================================================
     [Fact]
-    public async Task GetSecret_ReturnsOk_WhenSecretExists()
+    public async Task GetSecretReturnsOkWhenSecretExists()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -223,7 +223,7 @@ public class SecretsControllerTests
     }
 
     [Fact]
-    public async Task GetSecret_ReturnsNotFound_WhenEnvironmentNotFound()
+    public async Task GetSecretReturnsNotFoundWhenEnvironmentNotFound()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -241,7 +241,7 @@ public class SecretsControllerTests
     }
 
     [Fact]
-    public async Task GetSecret_ReturnsNotFound_WhenSecretNotFoundInEnvironment()
+    public async Task GetSecretReturnsNotFoundWhenSecretNotFoundInEnvironment()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -274,7 +274,7 @@ public class SecretsControllerTests
     // POST: Set Secret (UPSERT)
     // ==================================================
     [Fact]
-    public async Task SetSecret_CreatesNewSecret_WhenKeyDoesNotExist()
+    public async Task SetSecretCreatesNewSecretWhenKeyDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -325,7 +325,7 @@ public class SecretsControllerTests
     }
 
     [Fact]
-    public async Task SetSecret_UpdatesExistingSecret_WhenKeyExists()
+    public async Task SetSecretUpdatesExistingSecretWhenKeyExists()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -382,7 +382,7 @@ public class SecretsControllerTests
     }
 
     [Fact]
-    public async Task SetSecret_ReturnsNotFound_WhenEnvironmentDoesNotExist()
+    public async Task SetSecretReturnsNotFoundWhenEnvironmentDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -406,7 +406,7 @@ public class SecretsControllerTests
     }
 
     [Fact]
-    public async Task SetSecret_ReturnsNotFound_WhenTenantContextNotProvided()
+    public async Task SetSecretReturnsNotFoundWhenTenantContextNotProvided()
     {
         // Arrange
         VeraFlagDbContext dbContext = CreateDbContext(null); // Blank tenant context
@@ -444,7 +444,7 @@ public class SecretsControllerTests
     // DELETE: Delete Secret
     // ==================================================
     [Fact]
-    public async Task DeleteSecret_ReturnsOk_WhenSecretExists()
+    public async Task DeleteSecretReturnsOkWhenSecretExists()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -495,7 +495,7 @@ public class SecretsControllerTests
     }
 
     [Fact]
-    public async Task DeleteSecret_ReturnsNotFound_WhenSecretDoesNotExist()
+    public async Task DeleteSecretReturnsNotFoundWhenSecretDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -513,7 +513,7 @@ public class SecretsControllerTests
     }
 
     [Fact]
-    public async Task DeleteSecret_EnforcesTenantIsolation()
+    public async Task DeleteSecretEnforcesTenantIsolation()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();

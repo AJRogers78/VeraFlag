@@ -27,7 +27,7 @@ public class AuditLogsControllerTests
     }
 
     [Fact]
-    public async Task GetAuditLogs_ReturnsOk_WithPaginatedLogsForActiveTenant()
+    public async Task GetAuditLogsReturnsOkWithPaginatedLogsForActiveTenant()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid tenantId) = CreateDbContext();
@@ -79,7 +79,7 @@ public class AuditLogsControllerTests
     }
 
     [Fact]
-    public async Task GetAuditLogs_AppliesFilteringByResourceTypeAndAction()
+    public async Task GetAuditLogsAppliesFilteringByResourceTypeAndAction()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid tenantId) = CreateDbContext();
@@ -132,7 +132,7 @@ public class AuditLogsControllerTests
     }
 
     [Fact]
-    public async Task GetAuditLogs_MultiTenantIsolation_DoesNotReturnOtherTenantLogs()
+    public async Task GetAuditLogsMultiTenantIsolationDoesNotReturnOtherTenantLogs()
     {
         // Arrange
         Guid tenantA = Guid.NewGuid();
@@ -189,7 +189,7 @@ public class AuditLogsControllerTests
     }
 
     [Fact]
-    public async Task GetAuditLogById_ReturnsOk_WhenLogExistsForActiveTenant()
+    public async Task GetAuditLogByIdReturnsOkWhenLogExistsForActiveTenant()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid tenantId) = CreateDbContext();
@@ -227,7 +227,7 @@ public class AuditLogsControllerTests
     }
 
     [Fact]
-    public async Task GetAuditLogById_ReturnsNotFound_WhenLogDoesNotExistOrBelongsToOtherTenant()
+    public async Task GetAuditLogByIdReturnsNotFoundWhenLogDoesNotExistOrBelongsToOtherTenant()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid _) = CreateDbContext();

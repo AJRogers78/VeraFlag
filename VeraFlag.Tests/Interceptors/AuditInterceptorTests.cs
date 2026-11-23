@@ -11,7 +11,7 @@ namespace VeraFlag.Tests.Interceptors;
 
 public class AuditInterceptorTests
 {
-    private (VeraFlagDbContext DbContext, Guid TenantId) CreateDbContextWithAuditInterceptor(string? httpUser = "TestUser")
+    private static (VeraFlagDbContext DbContext, Guid TenantId) CreateDbContextWithAuditInterceptor(string? httpUser = "TestUser")
     {
         Guid activeTenantId = Guid.NewGuid();
         Mock<ITenantProvider> tenantProviderMock = new();
@@ -41,7 +41,7 @@ public class AuditInterceptorTests
     }
 
     [Fact]
-    public async Task SaveChangesAsync_AddedAuditableEntity_CreatesAuditLogEntry()
+    public async Task SaveChangesAsyncAddedAuditableEntityCreatesAuditLogEntry()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid tenantId) = CreateDbContextWithAuditInterceptor("AdminUser");
@@ -73,7 +73,7 @@ public class AuditInterceptorTests
     }
 
     [Fact]
-    public void SaveChanges_ModifiedAuditableEntity_CreatesUpdateAuditLogEntryWithSyncCall()
+    public void SaveChangesModifiedAuditableEntityCreatesUpdateAuditLogEntryWithSyncCall()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid tenantId) = CreateDbContextWithAuditInterceptor("DeveloperUser");
@@ -106,7 +106,7 @@ public class AuditInterceptorTests
     }
 
     [Fact]
-    public async Task AuditIdentifier_GeneratesSuccessfully_WithoutLoadedNavigationProperties()
+    public async Task AuditIdentifierGeneratesSuccessfullyWithoutLoadedNavigationProperties()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid tenantId) = CreateDbContextWithAuditInterceptor("System");
@@ -147,5 +147,59 @@ public class AuditInterceptorTests
 
         AuditLogs keyLog = auditLogs.First(a => a.ResourceType == "ApiKey");
         Assert.Contains(envId.ToString(), keyLog.ResourceId);
+        Assert.Equal(7, envLog.Id.Version);
+        Assert.Equal(7, keyLog.Id.Version);
+    }
+
+    [Fact]
+    public async Task SaveChangesAsyncUsesInjectedTimeProviderAndNamedTenantFilterBypass()
+    {
+        // Arrange
+        DateTimeOffset fixedUtcNow = new(2026, 11, 22, 18, 30, 0, TimeSpan.Zero);
+        FixedTimeProvider fakeTimeProvider = new(fixedUtcNow);
+
+        Guid activeTenantId = Guid.CreateVersion7();
+        Mock<ITenantProvider> tenantProviderMock = new();
+        tenantProviderMock.Setup(tp => tp.GetTenantId()).Returns(activeTenantId);
+
+        Mock<IHttpContextAccessor> httpContextAccessorMock = new();
+        httpContextAccessorMock.Setup(h => h.HttpContext).Returns(new DefaultHttpContext());
+
+        AuditInterceptor interceptor = new(httpContextAccessorMock.Object, tenantProviderMock.Object, fakeTimeProvider);
+
+        DbContextOptions<VeraFlagDbContext> options = new DbContextOptionsBuilder<VeraFlagDbContext>()
+            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .AddInterceptors(interceptor)
+            .Options;
+
+        using VeraFlagDbContext dbContext = new(options, tenantProviderMock.Object);
+
+        Project project = new()
+        {
+            Id = Guid.CreateVersion7(),
+            TenantId = activeTenantId,
+            Name = "Time Test Project",
+            Slug = "time-test-project"
+        };
+
+        // Act
+        dbContext.Projects.Add(project);
+        await dbContext.SaveChangesAsync();
+
+        // Assert
+        List<AuditLogs> auditLogs = await dbContext.AuditLogs
+            .IgnoreQueryFilters([VeraFlagDbContext.TenantFilterName])
+            .ToListAsync();
+
+        AuditLogs log = Assert.Single(auditLogs);
+        Assert.Equal(fixedUtcNow.UtcDateTime, log.Timestamp);
+        Assert.Equal(7, log.Id.Version);
+    }
+
+    private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
+    {
+        private readonly DateTimeOffset _utcNow = utcNow;
+
+        public override DateTimeOffset GetUtcNow() => _utcNow;
     }
 }

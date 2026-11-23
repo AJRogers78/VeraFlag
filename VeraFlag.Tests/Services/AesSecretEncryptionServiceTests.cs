@@ -22,7 +22,7 @@ public class AesSecretEncryptionServiceTests
 
     // Happy Path
     [Fact]
-    public void EncryptAndDecrypt_ReturnsOriginalPlainText()
+    public void EncryptAndDecryptReturnsOriginalPlainText()
     {
         string original = "postgres://admin:secretPass123@localhost:5432/db";
 
@@ -35,7 +35,7 @@ public class AesSecretEncryptionServiceTests
 
     // Happy Path
     [Fact]
-    public void Encrypt_ProducesDifferentCipherText_FromSameInput()
+    public void EncryptProducesDifferentCipherTextFromSameInput()
     {
         // Unique nonces ensure different ciphertexts for identical inputs
         string plainText = "my_api_key_secret";
@@ -48,7 +48,7 @@ public class AesSecretEncryptionServiceTests
 
     // Edge Case
     [Fact]
-    public void Decrypt_WithInvalidCipherText_ReturnsEmptyString()
+    public void DecryptWithInvalidCipherTextReturnsEmptyString()
     {
         string invalidCipher = "eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNLVNIQTI1NiJ9.."; // Invalid Base64 + incorrect length
 
@@ -59,7 +59,7 @@ public class AesSecretEncryptionServiceTests
 
     // Sad Path
     [Fact]
-    public void Decrypt_WithTamperedCiphertext_ReturnsEmptyString()
+    public void DecryptWithTamperedCiphertextReturnsEmptyString()
     {
         // Generate a valid ciphertext
         string original = "my_secret_value";
@@ -80,7 +80,7 @@ public class AesSecretEncryptionServiceTests
 
     // Sad Path
     [Fact]
-    public void Decrypt_WithEmptyString_ReturnsEmptyString()
+    public void DecryptWithEmptyStringReturnsEmptyString()
     {
         string result = _service.Decrypt(string.Empty);
 

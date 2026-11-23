@@ -42,7 +42,7 @@ public class AuthControllerTests
     }
 
     [Fact]
-    public async Task Login_ReturnsOk_WhenEmailAndPasswordAreValid()
+    public async Task LoginReturnsOkWhenEmailAndPasswordAreValid()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid tenantId) = CreateDbContext();
@@ -93,7 +93,7 @@ public class AuthControllerTests
     }
 
     [Fact]
-    public async Task Login_ReturnsOk_WhenUsernameAndPasswordAreValid()
+    public async Task LoginReturnsOkWhenUsernameAndPasswordAreValid()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid tenantId) = CreateDbContext();
@@ -138,7 +138,7 @@ public class AuthControllerTests
     }
 
     [Fact]
-    public async Task Login_ReturnsUnauthorized_WhenPasswordIsIncorrect()
+    public async Task LoginReturnsUnauthorizedWhenPasswordIsIncorrect()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid tenantId) = CreateDbContext();
@@ -177,7 +177,7 @@ public class AuthControllerTests
     }
 
     [Fact]
-    public async Task Login_ReturnsUnauthorized_WhenUserNotFound()
+    public async Task LoginReturnsUnauthorizedWhenUserNotFound()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid _) = CreateDbContext();
@@ -201,7 +201,7 @@ public class AuthControllerTests
     }
 
     [Fact]
-    public async Task Login_ReturnsUnauthorized_WhenUserIsInactive()
+    public async Task LoginReturnsUnauthorizedWhenUserIsInactive()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid tenantId) = CreateDbContext();
@@ -240,7 +240,7 @@ public class AuthControllerTests
     }
 
     [Fact]
-    public async Task RefreshToken_ReturnsUnauthorized_WhenTokenIsMissing()
+    public async Task RefreshTokenReturnsUnauthorizedWhenTokenIsMissing()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid _) = CreateDbContext();
@@ -263,7 +263,7 @@ public class AuthControllerTests
     }
 
     [Fact]
-    public void Logout_ReturnsOk_AndClearsCookie()
+    public void LogoutReturnsOkAndClearsCookie()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid _) = CreateDbContext();
