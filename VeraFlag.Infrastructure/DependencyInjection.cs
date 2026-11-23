@@ -11,36 +11,40 @@ namespace VeraFlag.Infrastructure;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddInfrastructureServices(
-        this IServiceCollection services, 
-        IConfiguration configuration)
+    extension(IServiceCollection services)
     {
-        string connectionString = configuration.GetConnectionString("DefaultConnection")
-            ?? throw new InvalidOperationException("Connection String 'DefaultConnection' was not found.");
-
-        // Multi-Tenant & Interceptor Services
-        services.AddScoped<ITenantProvider, TenantProvider>();
-        services.AddScoped<AuditInterceptor>();
-
-        // Secret Encryption & Authentication Services
-        services.AddSingleton<ISecretEncryptionService, AesSecretEncryptionService>();
-        services.AddScoped<IAuthService, AuthService>();
-
-        // Database Context
-        services.AddDbContext<VeraFlagDbContext>((IServiceProvider sp, DbContextOptionsBuilder options) =>
+        public IServiceCollection AddInfrastructureServices(IConfiguration configuration)
         {
-            options.UseNpgsql(connectionString);
-            options.AddInterceptors(sp.GetRequiredService<AuditInterceptor>());
-        });
+            string connectionString = configuration.GetConnectionString("DefaultConnection")
+                ?? throw new InvalidOperationException("Connection String 'DefaultConnection' was not found.");
 
-        // Infrastructure Health Checks (Database)
-        services.AddHealthChecks()
-            .AddNpgSql(
-                connectionString: connectionString,
-                name: "postgresql",
-                failureStatus: HealthStatus.Unhealthy,
-                tags: ["db", "data"]);
+            // System Time Provider (.NET 8+ / .NET 10 standard)
+            services.AddSingleton(TimeProvider.System);
 
-        return services;
+            // Multi-Tenant & Interceptor Services
+            services.AddScoped<ITenantProvider, TenantProvider>();
+            services.AddScoped<AuditInterceptor>();
+
+            // Secret Encryption & Authentication Services
+            services.AddSingleton<ISecretEncryptionService, AesSecretEncryptionService>();
+            services.AddScoped<IAuthService, AuthService>();
+
+            // Database Context
+            services.AddDbContext<VeraFlagDbContext>((IServiceProvider sp, DbContextOptionsBuilder options) =>
+            {
+                options.UseNpgsql(connectionString);
+                options.AddInterceptors(sp.GetRequiredService<AuditInterceptor>());
+            });
+
+            // Infrastructure Health Checks (Database)
+            services.AddHealthChecks()
+                .AddNpgSql(
+                    connectionString: connectionString,
+                    name: "postgresql",
+                    failureStatus: HealthStatus.Unhealthy,
+                    tags: ["db", "data"]);
+
+            return services;
+        }
     }
 }

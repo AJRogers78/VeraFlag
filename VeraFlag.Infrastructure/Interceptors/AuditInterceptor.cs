@@ -11,10 +11,12 @@ namespace VeraFlag.Infrastructure.Interceptors;
 
 public class AuditInterceptor(
     IHttpContextAccessor httpContextAccessor,
-    ITenantProvider tenantProvider) : SaveChangesInterceptor
+    ITenantProvider tenantProvider,
+    TimeProvider? timeProvider = null) : SaveChangesInterceptor
 {
     private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
     private readonly ITenantProvider _tenantProvider = tenantProvider;
+    private readonly TimeProvider _timeProvider = timeProvider ?? TimeProvider.System;
 
     public override InterceptionResult<int> SavingChanges(
         DbContextEventData eventData,
@@ -106,7 +108,7 @@ public class AuditInterceptor(
 
             auditEntries.Add(new AuditLogs
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.CreateVersion7(),
                 TenantId = activeTenantId.Value,
                 PerformedBy = performedBy,
                 Action = $"{action}_{entry.Entity.GetType().Name.ToUpperInvariant()}",
@@ -114,7 +116,7 @@ public class AuditInterceptor(
                 ResourceId = auditableEntity.AuditIdentifier,
                 Details = detailsJson,
                 IpAddress = ipAddress,
-                Timestamp = DateTime.UtcNow
+                Timestamp = _timeProvider.GetUtcNow().UtcDateTime
             });
         }
 

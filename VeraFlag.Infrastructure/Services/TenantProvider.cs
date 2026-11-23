@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Primitives;
 using VeraFlag.Infrastructure.Interfaces;
 
 namespace VeraFlag.Infrastructure.Services;
@@ -11,15 +12,15 @@ public class TenantProvider(IHttpContextAccessor httpContextAccessor) : ITenantP
     public Guid? GetTenantId()
     {
         HttpContext? httpContext = _httpContextAccess.HttpContext;
-        if (httpContext == null) return null;
+        if (httpContext is null) return null;
 
         // Check if the API Key Middleware already found the TenantId and attached it to the request
-        if (httpContext.Items.TryGetValue("TenantId", out var itemTenantId) && itemTenantId is Guid tenantGuid)
+        if (httpContext.Items.TryGetValue("TenantId", out object? itemTenantId) && itemTenantId is Guid tenantGuid)
         {
             return tenantGuid;
         }
 
-        // Check for TenantId Embeded in JWT Claims
+        // Check for TenantId embedded in JWT Claims
         string? claimTenantId = httpContext.User.FindFirstValue("TenantId");
         if (!string.IsNullOrWhiteSpace(claimTenantId) && Guid.TryParse(claimTenantId, out Guid jwtTenantGuid))
         {
@@ -27,16 +28,14 @@ public class TenantProvider(IHttpContextAccessor httpContextAccessor) : ITenantP
         }
 
         // Fallback: Look for an administrative HTTP header sent by the application
-        if (httpContext.Request.Headers.TryGetValue("X-Tenant-Id", out var tenantHeader))
+        if (httpContext.Request.Headers.TryGetValue("X-Tenant-Id", out StringValues tenantHeader))
         {
-            if (Guid.TryParse(tenantHeader, out var tenantId))
+            if (Guid.TryParse(tenantHeader, out Guid tenantId))
             {
                 return tenantId;
             }
         }
 
-        return null; // Triggers the TenantContextMixxingException if a DB modification is attempted
+        return null; // Triggers TenantContextMissingException if a DB modification is attempted
     }
 }
-
-
