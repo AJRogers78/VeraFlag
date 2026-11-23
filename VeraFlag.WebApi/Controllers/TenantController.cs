@@ -36,7 +36,7 @@ public class TenantController(VeraFlagDbContext dbContext, ITenantProvider tenan
             });
         }
 
-        var tenant = await _dbContext.Tenants
+        TenantResponse? tenant = await _dbContext.Tenants
             .AsNoTracking()
             .Where(t => t.Id == activeTenantId.Value)
             .Select(t => new TenantResponse
@@ -172,8 +172,10 @@ public class TenantController(VeraFlagDbContext dbContext, ITenantProvider tenan
         string cleanUsername = req.Username.Trim().ToLowerInvariant();
         string cleanOrgName = req.OrganizationName.Trim();
 
-        // verify email and username uniqueness globally accross all tenants
-        bool emailExists = await _dbContext.Users.IgnoreQueryFilters().AnyAsync(u => u.Email == cleanEmail);
+        // verify email and username uniqueness globally across all tenants
+        bool emailExists = await _dbContext.Users
+            .IgnoreQueryFilters([VeraFlagDbContext.TenantFilterName])
+            .AnyAsync(u => u.Email == cleanEmail);
         if (emailExists)
         {
             return BadRequest(new ApiErrorResponse
@@ -183,7 +185,9 @@ public class TenantController(VeraFlagDbContext dbContext, ITenantProvider tenan
             });
         }
 
-        bool usernameTaken = await _dbContext.Users.IgnoreQueryFilters().AnyAsync(u => u.Username == cleanUsername);
+        bool usernameTaken = await _dbContext.Users
+            .IgnoreQueryFilters([VeraFlagDbContext.TenantFilterName])
+            .AnyAsync(u => u.Username == cleanUsername);
         if (usernameTaken)
         {
             return BadRequest(new ApiErrorResponse
@@ -194,7 +198,7 @@ public class TenantController(VeraFlagDbContext dbContext, ITenantProvider tenan
         }
 
         // Instantiate Tenant
-        Guid newTenantId = Guid.NewGuid();
+        Guid newTenantId = Guid.CreateVersion7();
         Tenant newTenant = new()
         {
             Id = newTenantId,
@@ -207,7 +211,7 @@ public class TenantController(VeraFlagDbContext dbContext, ITenantProvider tenan
         // Instantiate Owner User
         User ownerUser = new()
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             TenantId = newTenantId,
             FirstName = req.FirstName.Trim(),
             MiddleName = req.MiddleName?.Trim(),
@@ -227,7 +231,7 @@ public class TenantController(VeraFlagDbContext dbContext, ITenantProvider tenan
 
         ApiKey rootKey = new()
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             TenantId = newTenantId,
             KeyHash = hashedApiKey,
             Description = "Default Root API Key",
@@ -276,23 +280,11 @@ public class TenantController(VeraFlagDbContext dbContext, ITenantProvider tenan
     // HELPERS
     private static string ComputeSha256Hash(string rawData)
     {
-        byte[] bytes = SHA256.HashData(Encoding.UTF8.GetBytes(rawData));
-        StringBuilder buillder = new();
-        foreach (byte b in bytes)
-        {
-            buillder.Append(b.ToString("X2"));
-        }
-        return buillder.ToString();
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rawData)));
     }
 
     private static string ComputeSha512Hash(string rawData)
     {
-        byte[] bytes = SHA512.HashData(Encoding.UTF8.GetBytes(rawData));
-        StringBuilder builder = new();
-        foreach (byte b in bytes)
-        {
-            builder.Append(b.ToString("X2"));
-        }
-        return builder.ToString();
+        return Convert.ToHexString(SHA512.HashData(Encoding.UTF8.GetBytes(rawData)));
     }
 }

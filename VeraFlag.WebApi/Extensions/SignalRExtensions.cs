@@ -1,19 +1,26 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+using System.Diagnostics.CodeAnalysis;
 using VeraFlag.WebApi.Hubs;
 
 namespace VeraFlag.WebApi.Extensions;
 
+[SuppressMessage("Naming", "CA1708:Identifiers should differ by more than case", Justification = "False positive for multiple C# 14 extension blocks in one static class.")]
 public static class SignalRExtensions
 {
-    public static IServiceCollection AddVeraFlagSignalR(this IServiceCollection services)
+    extension(IServiceCollection services)
     {
-        services.AddSignalR();
-        return services;
+        public IServiceCollection AddVeraFlagSignalR()
+        {
+            services.AddSignalR();
+            return services;
+        }
     }
 
-    public static WebApplication MapVeraFlagSignalR(this WebApplication app)
+    extension(WebApplication app)
     {
-        app.MapHub<FlagHub>("/hubs/flags");
-        return app;
+        public WebApplication MapVeraFlagSignalR()
+        {
+            app.MapHub<FlagHub>("/hubs/flags");
+            return app;
+        }
     }
 }

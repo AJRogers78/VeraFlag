@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
@@ -26,8 +27,8 @@ public class AuthController(VeraFlagDbContext dbContext, IAuthService authServic
 
         // Query across all tenants bypassing query filter during auth
         User? user = await _dbContext.Users
-            .IgnoreQueryFilters()
-            .FirstOrDefaultAsync(u => u.Email.ToLower() == cleanInput || u.Username.ToLower() == cleanInput);
+            .IgnoreQueryFilters([VeraFlagDbContext.TenantFilterName])
+            .FirstOrDefaultAsync(u => u.Email == cleanInput || u.Username == cleanInput);
 
         if (user is null || !user.IsActive)
         {

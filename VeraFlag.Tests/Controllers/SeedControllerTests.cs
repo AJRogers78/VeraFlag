@@ -41,7 +41,7 @@ public class SeedControllerTests
         Assert.NotNull(tenant);
         Assert.Equal("VeraFlag Dev Core", tenant.OrganizationName);
 
-        User? adminUser = await dbContext.Users.IgnoreQueryFilters().FirstOrDefaultAsync(u => u.Email == "admin@VeraFlag.local");
+        User? adminUser = await dbContext.Users.IgnoreQueryFilters().FirstOrDefaultAsync(u => u.Email == "admin@veraflag.local");
         Assert.NotNull(adminUser);
         Assert.Equal("Owner", adminUser.Role);
         Assert.False(string.IsNullOrEmpty(adminUser.PasswordHash));

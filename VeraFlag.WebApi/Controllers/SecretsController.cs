@@ -127,7 +127,7 @@ public class SecretsController(
             // INSERT: Create a new secret crecord
             secret = new EnvironmentSecret
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.CreateVersion7(),
                 ProjectEnvironmentId = env.Id,
                 Key = cleanKey,
                 EncryptedValue = encryptedValue,

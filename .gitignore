@@ -362,6 +362,9 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 
+Directory.*
+.editorconfig
+
 appsettings.json.*
 /VeraFlag.WebApi/appsettings.json
 /VeraFlag.WebApi/appsettings.Development.json

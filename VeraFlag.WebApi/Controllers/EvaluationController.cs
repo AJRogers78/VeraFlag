@@ -21,7 +21,7 @@ public class EvaluationController(VeraFlagDbContext dbContext) : ControllerBase
     [HttpGet("environment/{environmentId:guid}")]
     public async Task<IActionResult> EvaluateEnvironmentFlags([FromRoute] Guid environmentId)
     {
-        var flags = await _dbContext.FeatureFlagEnvironmentValues
+        List<FlagEvaluationResponse> flags = await _dbContext.FeatureFlagEnvironmentValues
             .AsNoTracking()
             .Where(v => v.ProjectEnvironmentId == environmentId)
             .Select(v => new FlagEvaluationResponse
@@ -48,7 +48,7 @@ public class EvaluationController(VeraFlagDbContext dbContext) : ControllerBase
     {
         string cleanKey = flagKey.Trim().ToLowerInvariant();
 
-        var flag = await _dbContext.FeatureFlagEnvironmentValues
+        FlagEvaluationResponse? flag = await _dbContext.FeatureFlagEnvironmentValues
             .AsNoTracking()
             .Where(v => v.ProjectEnvironmentId == environmentId && v.FeatureFlag!.Key == cleanKey)
             .Select(v => new FlagEvaluationResponse

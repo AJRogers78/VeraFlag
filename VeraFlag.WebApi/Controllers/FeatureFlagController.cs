@@ -109,7 +109,7 @@ public class FeatureFlagsController(
 
         FeatureFlag flag = new()
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             TenantId = project.TenantId,
             ProjectId = project.Id,
             Key = cleanKey,
@@ -124,7 +124,7 @@ public class FeatureFlagsController(
         {
             flag.EnvironmentValues.Add(new FeatureFlagEnvironmentValue
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.CreateVersion7(),
                 TenantId = project.TenantId,
                 FeatureFlagId = flag.Id,
                 ProjectEnvironmentId = env.Id,
@@ -229,7 +229,7 @@ public class FeatureFlagsController(
             // INSERT (if environment value record was missing)
             envValue = new FeatureFlagEnvironmentValue
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.CreateVersion7(),
                 TenantId = flag.TenantId,
                 FeatureFlagId = flag.Id,
                 ProjectEnvironmentId = env.Id,
@@ -263,7 +263,7 @@ public class FeatureFlagsController(
     // ============================================
     // DELETE: Delete Flag
     // ============================================
-    [HttpDelete("/{id:guid}")]
+    [HttpDelete("{id:guid}")]
     [Authorize(Policy = "RequireDeveloper")]
     public async Task<IActionResult> DeleteFlag([FromRoute] Guid projectId, [FromRoute] Guid id)
     {
