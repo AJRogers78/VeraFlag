@@ -111,7 +111,7 @@ public class ProjectsController(VeraFlagDbContext dbContext) : ControllerBase
 
         Project project = new()
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             Name = req.Name,
             Slug = req.Slug,
             Description = req.Description,
@@ -122,7 +122,7 @@ public class ProjectsController(VeraFlagDbContext dbContext) : ControllerBase
         {
             project.Environments = [.. req.Environments.Select(dto => new ProjectEnvironment
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.CreateVersion7(),
                 Name = dto.Name,
                 Slug = dto.Slug,
                 CreatedAt = DateTime.UtcNow
@@ -133,7 +133,7 @@ public class ProjectsController(VeraFlagDbContext dbContext) : ControllerBase
         {
             project.FeatureFlags = [.. req.FeatureFlags.Select(dto => new FeatureFlag
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.CreateVersion7(),
                 Name = dto.Name,
                 Key = dto.Key,
                 Type = dto.Type,
@@ -193,7 +193,7 @@ public class ProjectsController(VeraFlagDbContext dbContext) : ControllerBase
                 {
                     ProjectEnvironment newEnv = new()
                     {
-                        Id = Guid.NewGuid(),
+                        Id = Guid.CreateVersion7(),
                         TenantId = project.TenantId,
                         ProjectId = project.Id,
                         Name = envDto.Name,
@@ -230,7 +230,7 @@ public class ProjectsController(VeraFlagDbContext dbContext) : ControllerBase
                     // INSERT: Create and attach new entity
                     FeatureFlag newFlag = new()
                     {
-                        Id = Guid.NewGuid(),
+                        Id = Guid.CreateVersion7(),
                         TenantId = project.TenantId,
                         ProjectId = project.Id,
                         Name = flagDto.Name,

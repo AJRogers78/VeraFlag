@@ -1,10 +1,12 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using VeraFlag.Domain.Entities;
 using VeraFlag.Infrastructure.Data;
 using VeraFlag.Infrastructure.Interfaces;
 using VeraFlag.WebApi.DTOs;
+using VeraFlag.WebApi.Hubs;
 
 namespace VeraFlag.WebApi.Controllers;
 
@@ -13,11 +15,13 @@ namespace VeraFlag.WebApi.Controllers;
 [Authorize(Policy = "RequireDeveloper")]
 public class SecretsController(
     VeraFlagDbContext dbContext,
-    ISecretEncryptionService encryptionService
+    ISecretEncryptionService encryptionService,
+    IHubContext<FlagHub, IFlagUpdateClient> hubContext
 ) : ControllerBase
 {
     private readonly VeraFlagDbContext _dbContext = dbContext;
     private readonly ISecretEncryptionService _encryptionService = encryptionService;
+    private readonly IHubContext<FlagHub, IFlagUpdateClient> _hubContext = hubContext;
 
     // ==================================================
     // GET: List All Decrypted Secrets for Environment
@@ -123,7 +127,7 @@ public class SecretsController(
             // INSERT: Create a new secret crecord
             secret = new EnvironmentSecret
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.CreateVersion7(),
                 ProjectEnvironmentId = env.Id,
                 Key = cleanKey,
                 EncryptedValue = encryptedValue,
@@ -136,6 +140,14 @@ public class SecretsController(
         }
 
         await _dbContext.SaveChangesAsync();
+
+        // Broadcast real-time metadata notification (no decrypted secret values over WebSockets)
+        string groupName = $"tenant:{env.TenantId}:env:{environmentId}";
+        await _hubContext.Clients.Group(groupName).OnSecretUpdated(
+            environmentId: environmentId,
+            secretKey: cleanKey,
+            version: secret.Version
+        );
 
         return Ok(new ApiResponse<SecretResponse>
         {
@@ -170,6 +182,14 @@ public class SecretsController(
 
         _dbContext.EnvironmentSecrets.Remove(secret);
         await _dbContext.SaveChangesAsync();
+
+        // Broadcast removal notification (version 0 indicates deletion/invalidation)
+        string groupName = $"tenant:{secret.TenantId}:env:{environmentId}";
+        await _hubContext.Clients.Group(groupName).OnSecretUpdated(
+            environmentId: environmentId,
+            secretKey: cleanKey,
+            version: 0
+        );
 
         return Ok(new ApiResponse<string>
         {

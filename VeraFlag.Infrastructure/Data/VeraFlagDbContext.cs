@@ -9,6 +9,8 @@ namespace VeraFlag.Infrastructure.Data;
 
 public class VeraFlagDbContext(DbContextOptions<VeraFlagDbContext> options, ITenantProvider tenantProvider) : DbContext(options)
 {
+    public const string TenantFilterName = "TenantFilter";
+
     private readonly ITenantProvider _tenantProvider = tenantProvider;
 
     public DbSet<Tenant> Tenants => Set<Tenant>();
@@ -26,16 +28,16 @@ public class VeraFlagDbContext(DbContextOptions<VeraFlagDbContext> options, ITen
         base.OnModelCreating(modelBuilder);
 
         // ===============================
-        // Global Tenant Query Filters
+        // Global Tenant Query Filters (EF Core 10 Named Query Filters)
         // ===============================
-        modelBuilder.Entity<ApiKey>().HasQueryFilter(k => k.TenantId == _tenantProvider.GetTenantId());
-        modelBuilder.Entity<User>().HasQueryFilter(u => u.TenantId == _tenantProvider.GetTenantId());
-        modelBuilder.Entity<Project>().HasQueryFilter(p => p.TenantId == _tenantProvider.GetTenantId());
-        modelBuilder.Entity<ProjectEnvironment>().HasQueryFilter(e => e.TenantId == _tenantProvider.GetTenantId());
-        modelBuilder.Entity<EnvironmentSecret>().HasQueryFilter(s => s.TenantId == _tenantProvider.GetTenantId());
-        modelBuilder.Entity<FeatureFlag>().HasQueryFilter(f => f.TenantId == _tenantProvider.GetTenantId());
-        modelBuilder.Entity<FeatureFlagEnvironmentValue>().HasQueryFilter(f => f.TenantId == _tenantProvider.GetTenantId());
-        modelBuilder.Entity<AuditLogs>().HasQueryFilter(a => a.TenantId == _tenantProvider.GetTenantId());
+        modelBuilder.Entity<ApiKey>().HasQueryFilter(TenantFilterName, k => k.TenantId == _tenantProvider.GetTenantId());
+        modelBuilder.Entity<User>().HasQueryFilter(TenantFilterName, u => u.TenantId == _tenantProvider.GetTenantId());
+        modelBuilder.Entity<Project>().HasQueryFilter(TenantFilterName, p => p.TenantId == _tenantProvider.GetTenantId());
+        modelBuilder.Entity<ProjectEnvironment>().HasQueryFilter(TenantFilterName, e => e.TenantId == _tenantProvider.GetTenantId());
+        modelBuilder.Entity<EnvironmentSecret>().HasQueryFilter(TenantFilterName, s => s.TenantId == _tenantProvider.GetTenantId());
+        modelBuilder.Entity<FeatureFlag>().HasQueryFilter(TenantFilterName, f => f.TenantId == _tenantProvider.GetTenantId());
+        modelBuilder.Entity<FeatureFlagEnvironmentValue>().HasQueryFilter(TenantFilterName, f => f.TenantId == _tenantProvider.GetTenantId());
+        modelBuilder.Entity<AuditLogs>().HasQueryFilter(TenantFilterName, a => a.TenantId == _tenantProvider.GetTenantId());
 
         // ===============================
         // Relationships & Indexes

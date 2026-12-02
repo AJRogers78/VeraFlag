@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Moq;
@@ -20,7 +17,7 @@ public class ApiKeysControllerTests
     // GET: List All Active API Keys
     // ==============================================
     [Fact]
-    public async Task GetApiKeys_ReturnsOk_WithPayloadForActiveTenant()
+    public async Task GetApiKeysReturnsOkWithPayloadForActiveTenant()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -72,7 +69,7 @@ public class ApiKeysControllerTests
     }
 
     [Fact]
-    public async Task GetApiKeys_EnforcesTenantIsolation()
+    public async Task GetApiKeysEnforcesTenantIsolation()
     {
         // Arrange
         Guid tenantAId = Guid.NewGuid();
@@ -128,7 +125,7 @@ public class ApiKeysControllerTests
     // POST: Generate New API Key
     // ==============================================
     [Fact]
-    public async Task CreateApiKey_ReturnsCreated_WhenValidRequestWithoutEnvironment()
+    public async Task CreateApiKeyReturnsCreatedWhenValidRequestWithoutEnvironment()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -164,7 +161,7 @@ public class ApiKeysControllerTests
     }
 
     [Fact]
-    public async Task CreateApiKey_ReturnsCreated_WhenValidRequestWithExistingEnvironment()
+    public async Task CreateApiKeyReturnsCreatedWhenValidRequestWithExistingEnvironment()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -222,7 +219,7 @@ public class ApiKeysControllerTests
     }
 
     [Fact]
-    public async Task CreateApiKey_ReturnsBadRequest_WhenEnvironmentDoesNotExist()
+    public async Task CreateApiKeyReturnsBadRequestWhenEnvironmentDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -254,7 +251,7 @@ public class ApiKeysControllerTests
     }
 
     [Fact]
-    public async Task CreateApiKey_ThrowsTenantContextMissingException_WhenTenantIdMissing()
+    public async Task CreateApiKeyThrowsTenantContextMissingExceptionWhenTenantIdMissing()
     {
         // Arrange
         Mock<ITenantProvider> tenantProviderMock = new();
@@ -284,7 +281,7 @@ public class ApiKeysControllerTests
     // DELETE: Revoke API Key
     // ==============================================
     [Fact]
-    public async Task DeleteApiKey_ReturnsOk_WhenKeyExists()
+    public async Task DeleteApiKeyReturnsOkWhenKeyExists()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -327,7 +324,7 @@ public class ApiKeysControllerTests
     }
 
     [Fact]
-    public async Task DeleteApiKey_ReturnsNotFound_WhenKeyDoesNotExist()
+    public async Task DeleteApiKeyReturnsNotFoundWhenKeyDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();

@@ -1,15 +1,13 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.EntityFrameworkCore;
+using Moq;
 using VeraFlag.Domain.Entities;
-using VeraFlag.Domain.Exceptions;
 using VeraFlag.Infrastructure.Data;
 using VeraFlag.Infrastructure.Interfaces;
 using VeraFlag.WebApi.Controllers;
 using VeraFlag.WebApi.DTOs;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Moq;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
+using VeraFlag.WebApi.Hubs;
 using Xunit;
 
 namespace VeraFlag.Tests.Controllers;
@@ -33,15 +31,42 @@ public class SecretsControllerTests
     {
         Mock<ISecretEncryptionService> mock = new();
         mock.Setup(s => s.Encrypt(It.IsAny<string>())).Returns((string input) => $"encrypted_{input}");
-        mock.Setup(s => s.Decrypt(It.IsAny<string>())).Returns((string input) => input.StartsWith("encrypted_") ? input["encrypted_".Length..] : input);
+        mock.Setup(s => s.Decrypt(It.IsAny<string>())).Returns((string input) => input.StartsWith("encrypted_", StringComparison.Ordinal) ? input["encrypted_".Length..] : input);
         return mock;
+    }
+
+    private static (Mock<IHubContext<FlagHub, IFlagUpdateClient>> HubContextMock, Mock<IFlagUpdateClient> ClientMock) CreateHubContextMock()
+    {
+        Mock<IHubContext<FlagHub, IFlagUpdateClient>> hubContextMock = new();
+        Mock<IHubClients<IFlagUpdateClient>> mockClients = new();
+        Mock<IFlagUpdateClient> mockClient = new();
+
+        hubContextMock
+            .Setup(x => x.Clients)
+            .Returns(mockClients.Object);
+
+        mockClients
+            .Setup(x => x.Group(It.IsAny<string>()))
+            .Returns(mockClient.Object);
+
+        return (hubContextMock, mockClient);
+    }
+
+    private static SecretsController CreateController(
+        VeraFlagDbContext dbContext,
+        ISecretEncryptionService? encryptionService = null,
+        IHubContext<FlagHub, IFlagUpdateClient>? hubContext = null)
+    {
+        ISecretEncryptionService resolvedEncryption = encryptionService ?? CreateEncryptionServiceMock().Object;
+        IHubContext<FlagHub, IFlagUpdateClient> resolvedHubContext = hubContext ?? CreateHubContextMock().HubContextMock.Object;
+        return new SecretsController(dbContext, resolvedEncryption, resolvedHubContext);
     }
 
     // ==================================================
     // GET: List Secrets for Environment
     // ==================================================
     [Fact]
-    public async Task GetSecrets_ReturnsOk_WithDecryptedSecretsForEnvironment()
+    public async Task GetSecretsReturnsOkWithDecryptedSecretsForEnvironment()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -80,7 +105,7 @@ public class SecretsControllerTests
         await dbContext.ProjectEnvironments.AddAsync(environment);
         await dbContext.SaveChangesWithoutGuardAsync();
 
-        SecretsController controller = new(dbContext, encryptionMock.Object);
+        SecretsController controller = CreateController(dbContext, encryptionMock.Object);
 
         // Act
         IActionResult actionResult = await controller.GetSecrets(environment.Id);
@@ -97,13 +122,13 @@ public class SecretsControllerTests
     }
 
     [Fact]
-    public async Task GetSecrets_ReturnsNotFound_WhenEnvironmentDoesNotExist()
+    public async Task GetSecretsReturnsNotFoundWhenEnvironmentDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
         VeraFlagDbContext dbContext = CreateDbContext(activeTenantId);
         Mock<ISecretEncryptionService> encryptionMock = CreateEncryptionServiceMock();
-        SecretsController controller = new(dbContext, encryptionMock.Object);
+        SecretsController controller = CreateController(dbContext, encryptionMock.Object);
 
         // Act
         IActionResult actionResult = await controller.GetSecrets(Guid.NewGuid());
@@ -116,7 +141,7 @@ public class SecretsControllerTests
     }
 
     [Fact]
-    public async Task GetSecrets_EnforcesTenantIsolation()
+    public async Task GetSecretsEnforcesTenantIsolation()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -135,7 +160,7 @@ public class SecretsControllerTests
         await dbContext.ProjectEnvironments.AddAsync(foreignEnvironment);
         await dbContext.SaveChangesWithoutGuardAsync();
 
-        SecretsController controller = new(dbContext, encryptionMock.Object);
+        SecretsController controller = CreateController(dbContext, encryptionMock.Object);
 
         // Act
         IActionResult actionResult = await controller.GetSecrets(foreignEnvironment.Id);
@@ -150,7 +175,7 @@ public class SecretsControllerTests
     // GET: Specific Secret By ID
     // ==================================================
     [Fact]
-    public async Task GetSecret_ReturnsOk_WhenSecretExists()
+    public async Task GetSecretReturnsOkWhenSecretExists()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -181,7 +206,7 @@ public class SecretsControllerTests
         await dbContext.ProjectEnvironments.AddAsync(environment);
         await dbContext.SaveChangesWithoutGuardAsync();
 
-        SecretsController controller = new(dbContext, encryptionMock.Object);
+        SecretsController controller = CreateController(dbContext, encryptionMock.Object);
 
         // Act
         IActionResult actionResult = await controller.GetSecret(environment.Id, secretId);
@@ -198,13 +223,13 @@ public class SecretsControllerTests
     }
 
     [Fact]
-    public async Task GetSecret_ReturnsNotFound_WhenEnvironmentNotFound()
+    public async Task GetSecretReturnsNotFoundWhenEnvironmentNotFound()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
         VeraFlagDbContext dbContext = CreateDbContext(activeTenantId);
         Mock<ISecretEncryptionService> encryptionMock = CreateEncryptionServiceMock();
-        SecretsController controller = new(dbContext, encryptionMock.Object);
+        SecretsController controller = CreateController(dbContext, encryptionMock.Object);
 
         // Act
         IActionResult actionResult = await controller.GetSecret(Guid.NewGuid(), Guid.NewGuid());
@@ -216,7 +241,7 @@ public class SecretsControllerTests
     }
 
     [Fact]
-    public async Task GetSecret_ReturnsNotFound_WhenSecretNotFoundInEnvironment()
+    public async Task GetSecretReturnsNotFoundWhenSecretNotFoundInEnvironment()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -234,7 +259,7 @@ public class SecretsControllerTests
         await dbContext.ProjectEnvironments.AddAsync(environment);
         await dbContext.SaveChangesWithoutGuardAsync();
 
-        SecretsController controller = new(dbContext, encryptionMock.Object);
+        SecretsController controller = CreateController(dbContext, encryptionMock.Object);
 
         // Act
         IActionResult actionResult = await controller.GetSecret(environment.Id, Guid.NewGuid());
@@ -249,7 +274,7 @@ public class SecretsControllerTests
     // POST: Set Secret (UPSERT)
     // ==================================================
     [Fact]
-    public async Task SetSecret_CreatesNewSecret_WhenKeyDoesNotExist()
+    public async Task SetSecretCreatesNewSecretWhenKeyDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -267,7 +292,8 @@ public class SecretsControllerTests
         await dbContext.ProjectEnvironments.AddAsync(environment);
         await dbContext.SaveChangesWithoutGuardAsync();
 
-        SecretsController controller = new(dbContext, encryptionMock.Object);
+        (Mock<IHubContext<FlagHub, IFlagUpdateClient>> hubContextMock, Mock<IFlagUpdateClient> clientMock) = CreateHubContextMock();
+        SecretsController controller = CreateController(dbContext, encryptionMock.Object, hubContextMock.Object);
         SetSecretRequest request = new()
         {
             Key = "jwt_secret_key",
@@ -290,10 +316,16 @@ public class SecretsControllerTests
         EnvironmentSecret? dbSecret = await dbContext.EnvironmentSecrets.FirstOrDefaultAsync(s => s.Id == secret.Id);
         Assert.NotNull(dbSecret);
         Assert.Equal("encrypted_super-secret-jwt-token", dbSecret.EncryptedValue);
+
+        clientMock.Verify(c => c.OnSecretUpdated(
+            environment.Id,
+            "JWT_SECRET_KEY",
+            1
+        ), Times.Once);
     }
 
     [Fact]
-    public async Task SetSecret_UpdatesExistingSecret_WhenKeyExists()
+    public async Task SetSecretUpdatesExistingSecretWhenKeyExists()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -324,7 +356,7 @@ public class SecretsControllerTests
         await dbContext.EnvironmentSecrets.AddAsync(existingSecret);
         await dbContext.SaveChangesWithoutGuardAsync();
 
-        SecretsController controller = new(dbContext, encryptionMock.Object);
+        SecretsController controller = CreateController(dbContext, encryptionMock.Object);
         SetSecretRequest request = new()
         {
             Key = "database_url",
@@ -350,13 +382,13 @@ public class SecretsControllerTests
     }
 
     [Fact]
-    public async Task SetSecret_ReturnsNotFound_WhenEnvironmentDoesNotExist()
+    public async Task SetSecretReturnsNotFoundWhenEnvironmentDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
         VeraFlagDbContext dbContext = CreateDbContext(activeTenantId);
         Mock<ISecretEncryptionService> encryptionMock = CreateEncryptionServiceMock();
-        SecretsController controller = new(dbContext, encryptionMock.Object);
+        SecretsController controller = CreateController(dbContext, encryptionMock.Object);
 
         SetSecretRequest request = new()
         {
@@ -374,7 +406,7 @@ public class SecretsControllerTests
     }
 
     [Fact]
-    public async Task SetSecret_ReturnsNotFound_WhenTenantContextNotProvided()
+    public async Task SetSecretReturnsNotFoundWhenTenantContextNotProvided()
     {
         // Arrange
         VeraFlagDbContext dbContext = CreateDbContext(null); // Blank tenant context
@@ -392,7 +424,7 @@ public class SecretsControllerTests
         await dbContext.ProjectEnvironments.AddAsync(environment);
         await dbContext.SaveChangesWithoutGuardAsync();
 
-        SecretsController controller = new(dbContext, encryptionMock.Object);
+        SecretsController controller = CreateController(dbContext, encryptionMock.Object);
         SetSecretRequest request = new()
         {
             Key = "API_KEY",
@@ -412,7 +444,7 @@ public class SecretsControllerTests
     // DELETE: Delete Secret
     // ==================================================
     [Fact]
-    public async Task DeleteSecret_ReturnsOk_WhenSecretExists()
+    public async Task DeleteSecretReturnsOkWhenSecretExists()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -440,7 +472,8 @@ public class SecretsControllerTests
         await dbContext.EnvironmentSecrets.AddAsync(secret);
         await dbContext.SaveChangesWithoutGuardAsync();
 
-        SecretsController controller = new(dbContext, encryptionMock.Object);
+        (Mock<IHubContext<FlagHub, IFlagUpdateClient>> hubContextMock, Mock<IFlagUpdateClient> clientMock) = CreateHubContextMock();
+        SecretsController controller = CreateController(dbContext, encryptionMock.Object, hubContextMock.Object);
 
         // Act
         IActionResult actionResult = await controller.DeleteSecret(environment.Id, "api_key");
@@ -453,16 +486,22 @@ public class SecretsControllerTests
 
         EnvironmentSecret? dbSecret = await dbContext.EnvironmentSecrets.FirstOrDefaultAsync(s => s.Id == secret.Id);
         Assert.Null(dbSecret);
+
+        clientMock.Verify(c => c.OnSecretUpdated(
+            environment.Id,
+            "API_KEY",
+            0
+        ), Times.Once);
     }
 
     [Fact]
-    public async Task DeleteSecret_ReturnsNotFound_WhenSecretDoesNotExist()
+    public async Task DeleteSecretReturnsNotFoundWhenSecretDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
         VeraFlagDbContext dbContext = CreateDbContext(activeTenantId);
         Mock<ISecretEncryptionService> encryptionMock = CreateEncryptionServiceMock();
-        SecretsController controller = new(dbContext, encryptionMock.Object);
+        SecretsController controller = CreateController(dbContext, encryptionMock.Object);
 
         // Act
         IActionResult actionResult = await controller.DeleteSecret(Guid.NewGuid(), "NON_EXISTENT_KEY");
@@ -474,7 +513,7 @@ public class SecretsControllerTests
     }
 
     [Fact]
-    public async Task DeleteSecret_EnforcesTenantIsolation()
+    public async Task DeleteSecretEnforcesTenantIsolation()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -503,7 +542,7 @@ public class SecretsControllerTests
         await dbContext.EnvironmentSecrets.AddAsync(foreignSecret);
         await dbContext.SaveChangesWithoutGuardAsync();
 
-        SecretsController controller = new(dbContext, encryptionMock.Object);
+        SecretsController controller = CreateController(dbContext, encryptionMock.Object);
 
         // Act
         IActionResult actionResult = await controller.DeleteSecret(foreignEnv.Id, "SECRET_KEY");

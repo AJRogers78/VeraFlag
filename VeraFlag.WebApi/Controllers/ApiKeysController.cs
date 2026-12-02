@@ -28,12 +28,17 @@ public class ApiKeysController(VeraFlagDbContext dbContext) : ControllerBase
                 Id = k.Id,
                 ProjectEnvironmentId = k.ProjectEnvironmentId,
                 Description = k.Description,
-                KeyPrefix = k.KeyHash.Substring(0, 8) + "...", // Safe partial hash mask
+                KeyPrefix = k.KeyHash.Substring(0, 8), // Safe partial hash mask
                 IsActive = k.IsActive,
                 CreatedAt = k.CreatedAt,
                 ExpiresAt = k.ExpiresAt
             })
             .ToListAsync();
+
+        foreach (ApiKeyResponse key in keys)
+        {
+            key.KeyPrefix = $"{key.KeyPrefix}...";
+        }
 
         return Ok(new ApiResponse<List<ApiKeyResponse>>
         {
@@ -74,7 +79,7 @@ public class ApiKeysController(VeraFlagDbContext dbContext) : ControllerBase
 
         ApiKey keyRecord = new()
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             ProjectEnvironmentId = req.ProjectEnvironmentId,
             KeyHash = hashedKey,
             Description = req.Description,
@@ -139,12 +144,6 @@ public class ApiKeysController(VeraFlagDbContext dbContext) : ControllerBase
 
     private static string ComputeSha512Hash(string rawData)
     {
-        byte[] bytes = SHA512.HashData(Encoding.UTF8.GetBytes(rawData));
-        StringBuilder builder = new(128);
-        foreach (byte b in bytes)
-        {
-            builder.Append(b.ToString("X2"));
-        }
-        return builder.ToString();
+        return Convert.ToHexString(SHA512.HashData(Encoding.UTF8.GetBytes(rawData)));
     }
 }

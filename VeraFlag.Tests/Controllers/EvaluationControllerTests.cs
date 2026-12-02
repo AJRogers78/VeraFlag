@@ -1,14 +1,11 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Moq;
 using VeraFlag.Domain.Entities;
 using VeraFlag.Infrastructure.Data;
 using VeraFlag.Infrastructure.Interfaces;
 using VeraFlag.WebApi.Controllers;
 using VeraFlag.WebApi.DTOs;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Moq;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Xunit;
 
 namespace VeraFlag.Tests.Controllers;
@@ -31,7 +28,7 @@ public class EvaluationControllerTests
     // GET: Evaluate All Flags for an Environment
     // ==============================================
     [Fact]
-    public async Task EvaluateEnvironmentFlags_ReturnsOk_WithAllEvaluatedFlags()
+    public async Task EvaluateEnvironmentFlagsReturnsOkWithAllEvaluatedFlags()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -115,7 +112,7 @@ public class EvaluationControllerTests
     }
 
     [Fact]
-    public async Task EvaluateEnvironmentFlags_ReturnsOk_WithEmptyList_WhenNoFlagsExist()
+    public async Task EvaluateEnvironmentFlagsReturnsOkWithEmptyListWhenNoFlagsExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -134,7 +131,7 @@ public class EvaluationControllerTests
     }
 
     [Fact]
-    public async Task EvaluateEnvironmentFlags_EnforcesTenantIsolation()
+    public async Task EvaluateEnvironmentFlagsEnforcesTenantIsolation()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -190,7 +187,7 @@ public class EvaluationControllerTests
     // GET: Evaluate Single Flag by Key
     // ===================================================
     [Fact]
-    public async Task EvaluateSingleFlag_ReturnsOk_WhenFlagExists()
+    public async Task EvaluateSingleFlagReturnsOkWhenFlagExists()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -247,7 +244,7 @@ public class EvaluationControllerTests
     }
 
     [Fact]
-    public async Task EvaluateSingleFlag_ReturnsNotFound_WhenFlagDoesNotExist()
+    public async Task EvaluateSingleFlagReturnsNotFoundWhenFlagDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();

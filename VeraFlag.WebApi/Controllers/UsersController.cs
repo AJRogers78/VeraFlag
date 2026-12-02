@@ -123,7 +123,7 @@ public class UsersController(VeraFlagDbContext dbContext) : ControllerBase
 
         User newUser = new()
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             FirstName = req.FirstName.Trim(),
             MiddleName = req.MiddleName?.Trim(),
             LastName = req.LastName.Trim(),
@@ -300,12 +300,6 @@ public class UsersController(VeraFlagDbContext dbContext) : ControllerBase
 
     private static string ComputeSha256Hash(string rawData)
     {
-        byte[] bytes = SHA256.HashData(Encoding.UTF8.GetBytes(rawData));
-        StringBuilder builder = new();
-        foreach(byte b in bytes)
-        {
-            builder.Append(b.ToString("x2"));
-        }
-        return builder.ToString();
+        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(rawData)));
     }
 }

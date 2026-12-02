@@ -1,15 +1,11 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Moq;
 using VeraFlag.Domain.Entities;
-using VeraFlag.Domain.Exceptions;
 using VeraFlag.Infrastructure.Data;
 using VeraFlag.Infrastructure.Interfaces;
 using VeraFlag.WebApi.Controllers;
 using VeraFlag.WebApi.DTOs;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Moq;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Xunit;
 
 namespace VeraFlag.Tests.Controllers;
@@ -20,7 +16,7 @@ public class ProjectsControllerTests
     // GET: App Projects
     // =====================================
     [Fact]
-    public async Task GetAllProjects_ReturnsOk_WithPayloadForActiveTenant()
+    public async Task GetAllProjectsReturnsOkWithPayloadForActiveTenant()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -71,7 +67,7 @@ public class ProjectsControllerTests
     }
 
     [Fact]
-    public async Task GetAllProjects_EnforcesTenantIsolation()
+    public async Task GetAllProjectsEnforcesTenantIsolation()
     {
         // Arrange
         Guid tenantAId = Guid.NewGuid();
@@ -138,7 +134,7 @@ public class ProjectsControllerTests
     // GET: Project By ID
     // =====================================
     [Fact]
-    public async Task GetProjectById_ReturnsProject_WhenFoundForActiveTenant() 
+    public async Task GetProjectByIdReturnsProjectWhenFoundForActiveTenant()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -178,7 +174,7 @@ public class ProjectsControllerTests
     }
 
     [Fact]
-    public async Task GetProjectById_ReturnsNotFound_WhenProjectDoesNotExist() 
+    public async Task GetProjectByIdReturnsNotFoundWhenProjectDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -204,7 +200,7 @@ public class ProjectsControllerTests
     }
 
     [Fact]
-    public async Task GetProjectById_ReturnsNotFound_WhenProjectDoesNotExistForActiveTenant()
+    public async Task GetProjectByIdReturnsNotFoundWhenProjectDoesNotExistForActiveTenant()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -247,7 +243,7 @@ public class ProjectsControllerTests
     // POST: Create Project
     // =====================================
     [Fact]
-    public async Task CreateProject_ReturnsCreated_WhenValidRequest() 
+    public async Task CreateProjectReturnsCreatedWhenValidRequest()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -260,18 +256,18 @@ public class ProjectsControllerTests
 
         VeraFlagDbContext dbContext = new(options, tenantProviderMock.Object);
 
-        CreateProjectRequest request = new() 
+        CreateProjectRequest request = new()
         {
             Name = "New Project",
             Slug = "new-project",
             Description = "Description for New Project",
-            Environments = 
-            [ 
+            Environments =
+            [
                 new() { Name = "Development", Slug = "development" },
                 new() { Name = "Production", Slug = "production" }
             ],
-            FeatureFlags = 
-            [ 
+            FeatureFlags =
+            [
                 new() { Name = "Feature One", Key = "feature-one", Type = FlagType.Boolean, Description = "Description for Feature One" },
                 new() { Name = "Feature Two", Key = "feature-two", Type = FlagType.Boolean, Description = "Description for Feature Two" }
             ]
@@ -295,7 +291,7 @@ public class ProjectsControllerTests
     }
 
     [Fact]
-    public async Task CreateProject_ReturnsBadRequest_WhenSlugExists()
+    public async Task CreateProjectReturnsBadRequestWhenSlugExists()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -308,7 +304,7 @@ public class ProjectsControllerTests
 
         VeraFlagDbContext dbContext = new(options, tenantProviderMock.Object);
 
-        Project project = new() 
+        Project project = new()
         {
             Id = Guid.NewGuid(),
             TenantId = activeTenantId,
@@ -321,18 +317,18 @@ public class ProjectsControllerTests
         await dbContext.Projects.AddAsync(project);
         await dbContext.SaveChangesWithoutGuardAsync();
 
-        CreateProjectRequest request = new() 
+        CreateProjectRequest request = new()
         {
             Name = "New Project",
             Slug = "existing-project",
             Description = "Description for New Project",
-            Environments = 
-            [ 
+            Environments =
+            [
                 new() { Name = "Development", Slug = "development" },
                 new() { Name = "Production", Slug = "production" }
             ],
-            FeatureFlags = 
-            [ 
+            FeatureFlags =
+            [
                 new() { Name = "Feature One", Key = "feature-one", Type = FlagType.Boolean, Description = "Description for Feature One" },
                 new() { Name = "Feature Two", Key = "feature-two", Type = FlagType.Boolean, Description = "Description for Feature Two" }
             ]
@@ -354,7 +350,7 @@ public class ProjectsControllerTests
     // PUT: Update Project
     // =====================================
     [Fact]
-    public async Task UpdateProject_ReturnsOk_WhenValidRequest()
+    public async Task UpdateProjectReturnsOkWhenValidRequest()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -366,7 +362,7 @@ public class ProjectsControllerTests
             .Options;
 
         Guid projectId = Guid.NewGuid();
-        Project seedProject = new() 
+        Project seedProject = new()
         {
             Id = projectId,
             TenantId = activeTenantId,
@@ -384,17 +380,17 @@ public class ProjectsControllerTests
 
         VeraFlagDbContext actDbContext = new(options, tenantProviderMock.Object);
 
-        UpdateProjectRequest request = new() 
+        UpdateProjectRequest request = new()
         {
             Name = "Updated Project",
             Description = "Updated Description",
-            Environments = 
-            [ 
+            Environments =
+            [
                 new() { Name = "Development", Slug = "development" },
                 new() { Name = "Production", Slug = "production" }
             ],
-            FeatureFlags = 
-            [ 
+            FeatureFlags =
+            [
                 new() { Name = "Feature One", Key = "feature-one", Type = FlagType.Boolean, Description = "Description for Feature One" },
                 new() { Name = "Feature Two", Key = "feature-two", Type = FlagType.Boolean, Description = "Description for Feature Two" }
             ]
@@ -417,7 +413,7 @@ public class ProjectsControllerTests
     }
 
     [Fact]
-    public async Task UpdateProject_ReturnsNotFound_WhenProjectDoesNotExist()
+    public async Task UpdateProjectReturnsNotFoundWhenProjectDoesNotExist()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();
@@ -430,17 +426,17 @@ public class ProjectsControllerTests
 
         VeraFlagDbContext dbContext = new(options, tenantProviderMock.Object);
 
-        UpdateProjectRequest request = new() 
+        UpdateProjectRequest request = new()
         {
             Name = "Updated Project",
             Description = "Updated Description",
-            Environments = 
-            [ 
+            Environments =
+            [
                 new() { Name = "Development", Slug = "development" },
                 new() { Name = "Production", Slug = "production" }
             ],
-            FeatureFlags = 
-            [ 
+            FeatureFlags =
+            [
                 new() { Name = "Feature One", Key = "feature-one", Type = FlagType.Boolean, Description = "Description for Feature One" },
                 new() { Name = "Feature Two", Key = "feature-two", Type = FlagType.Boolean, Description = "Description for Feature Two" }
             ]
@@ -459,7 +455,7 @@ public class ProjectsControllerTests
     }
 
     [Fact]
-    public async Task DeleteProject_ReturnsDeleted_WhenProjectExists()
+    public async Task DeleteProjectReturnsDeletedWhenProjectExists()
     {
         // Arrange
         Guid activeTenantId = Guid.NewGuid();

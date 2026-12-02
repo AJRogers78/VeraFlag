@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeraFlag.Domain.Entities;
@@ -16,13 +17,15 @@ public class SeedController(VeraFlagDbContext dbContext) : ControllerBase
     [HttpPost("setup")]
     public async Task<IActionResult> SeedDevelopmentDatabase()
     {
-        bool existingKey = await _dbContext.ApiKeys.IgnoreQueryFilters().AnyAsync(k => k.Description == "Developer Root Key");
+        bool existingKey = await _dbContext.ApiKeys
+            .IgnoreQueryFilters([VeraFlagDbContext.TenantFilterName])
+            .AnyAsync(k => k.Description == "Developer Root Key");
         if (existingKey)
         {
             return BadRequest("Database has already been seeded.");
         }
 
-        Guid tenantId = Guid.NewGuid();
+        Guid tenantId = Guid.CreateVersion7();
         string rawDevApiKey = $"vf_live_{Guid.NewGuid():N}";
         string hashedDevApiKey = ComputeSha512Hash(rawDevApiKey);
 
@@ -34,23 +37,25 @@ public class SeedController(VeraFlagDbContext dbContext) : ControllerBase
             IsActive = true
         };
 
+        PasswordHasher<User> passwordHasher = new();
         User adminUser = new()
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             TenantId = tenantId,
             FirstName = "Admin",
             LastName = "Developer",
-            Email = "admin@VeraFlag.local",
+            Email = "admin@veraflag.local",
             Username = "admin",
-            PasswordHash = "",
+            PasswordHash = string.Empty,
             Role = "Owner",
             IsActive = true,
             CreatedAt = DateTime.UtcNow
         };
+        adminUser.PasswordHash = passwordHasher.HashPassword(adminUser, "Admin123!");
 
         Project project = new()
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             TenantId = tenantId,
             Name = "VeraFlag Platform",
             Slug = "VeraFlag-platform",
@@ -59,7 +64,7 @@ public class SeedController(VeraFlagDbContext dbContext) : ControllerBase
 
         ProjectEnvironment devEnv = new()
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             TenantId = tenantId,
             ProjectId = project.Id,
             Name = "Development",
@@ -68,7 +73,7 @@ public class SeedController(VeraFlagDbContext dbContext) : ControllerBase
 
         ApiKey apiKey = new()
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             TenantId = tenantId,
             ProjectEnvironmentId = devEnv.Id,
             KeyHash = hashedDevApiKey,
@@ -78,7 +83,7 @@ public class SeedController(VeraFlagDbContext dbContext) : ControllerBase
 
         FeatureFlag sampleFlag = new()
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             TenantId = tenantId,
             ProjectId = project.Id,
             Key = "enable_v2_sync",
@@ -88,7 +93,7 @@ public class SeedController(VeraFlagDbContext dbContext) : ControllerBase
 
         FeatureFlagEnvironmentValue sampleFlagValue = new()
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             TenantId = tenantId,
             FeatureFlagId = sampleFlag.Id,
             ProjectEnvironmentId = devEnv.Id,
@@ -110,18 +115,14 @@ public class SeedController(VeraFlagDbContext dbContext) : ControllerBase
             Message = "VeraFlag database successfully initialized!",
             TenantId = tenantId,
             Environment = "dev",
-            RawApiKey = rawDevApiKey
+            RawApiKey = rawDevApiKey,
+            AdminEmail = "admin@veraflag.local",
+            AdminPassword = "Admin123!"
         });
     }
 
     private static string ComputeSha512Hash(string rawData)
     {
-        byte[] bytes = SHA512.HashData(Encoding.UTF8.GetBytes(rawData));
-        StringBuilder builder = new(128);
-        foreach (byte b in bytes)
-        {
-            builder.Append(b.ToString("X2"));
-        }
-        return builder.ToString();
+        return Convert.ToHexString(SHA512.HashData(Encoding.UTF8.GetBytes(rawData)));
     }
 }

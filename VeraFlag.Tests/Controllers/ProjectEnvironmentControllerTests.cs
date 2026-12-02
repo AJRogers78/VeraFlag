@@ -1,10 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Moq;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using VeraFlag.Domain.Entities;
 using VeraFlag.Domain.Exceptions;
 using VeraFlag.Infrastructure.Data;
@@ -32,7 +28,7 @@ public class ProjectEnvironmentControllerTests
     }
 
     [Fact]
-    public async Task GetEnvironments_ReturnsOk_WithEnvironmentListAndSecretCount()
+    public async Task GetEnvironmentsReturnsOkWithEnvironmentListAndSecretCount()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid tenantId) = CreateDbContext();
@@ -89,7 +85,7 @@ public class ProjectEnvironmentControllerTests
     }
 
     [Fact]
-    public async Task GetEnvironments_ReturnsNotFound_WhenProjectDoesNotExist()
+    public async Task GetEnvironmentsReturnsNotFoundWhenProjectDoesNotExist()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid _) = CreateDbContext();
@@ -106,7 +102,7 @@ public class ProjectEnvironmentControllerTests
     }
 
     [Fact]
-    public async Task GetEnvironmentById_ReturnsOk_WhenEnvironmentExists()
+    public async Task GetEnvironmentByIdReturnsOkWhenEnvironmentExists()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid tenantId) = CreateDbContext();
@@ -147,7 +143,7 @@ public class ProjectEnvironmentControllerTests
     }
 
     [Fact]
-    public async Task GetEnvironmentById_ReturnsNotFound_WhenEnvironmentDoesNotExist()
+    public async Task GetEnvironmentByIdReturnsNotFoundWhenEnvironmentDoesNotExist()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid tenantId) = CreateDbContext();
@@ -176,7 +172,7 @@ public class ProjectEnvironmentControllerTests
     }
 
     [Fact]
-    public async Task CreateEnvironment_ReturnsCreated_AndInitializesFlagEnvironmentValues()
+    public async Task CreateEnvironmentReturnsCreatedAndInitializesFlagEnvironmentValues()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid tenantId) = CreateDbContext();
@@ -232,7 +228,7 @@ public class ProjectEnvironmentControllerTests
     }
 
     [Fact]
-    public async Task CreateEnvironment_ReturnsConflict_WhenSlugAlreadyExistsInProject()
+    public async Task CreateEnvironmentReturnsConflictWhenSlugAlreadyExistsInProject()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid tenantId) = CreateDbContext();
@@ -276,7 +272,7 @@ public class ProjectEnvironmentControllerTests
     }
 
     [Fact]
-    public async Task UpdateEnvironment_ReturnsOk_WhenValidUpdate()
+    public async Task UpdateEnvironmentReturnsOkWhenValidUpdate()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid tenantId) = CreateDbContext();
@@ -322,7 +318,7 @@ public class ProjectEnvironmentControllerTests
     }
 
     [Fact]
-    public async Task DeleteEnvironment_ReturnsOk_RemovesEnvironmentFromDatabase()
+    public async Task DeleteEnvironmentReturnsOkRemovesEnvironmentFromDatabase()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid tenantId) = CreateDbContext();
@@ -363,7 +359,7 @@ public class ProjectEnvironmentControllerTests
     }
 
     [Fact]
-    public async Task MultiTenantIsolation_TenantACannotAccessTenantBEnvironment()
+    public async Task MultiTenantIsolationTenantACannotAccessTenantBEnvironment()
     {
         // Arrange
         Guid tenantA = Guid.NewGuid();
@@ -410,7 +406,7 @@ public class ProjectEnvironmentControllerTests
     }
 
     [Fact]
-    public async Task MissingTenantContext_WriteOperation_ThrowsTenantContextMissingException()
+    public async Task MissingTenantContextWriteOperationThrowsTenantContextMissingException()
     {
         // Arrange
         Mock<ITenantProvider> tenantProviderMock = new();

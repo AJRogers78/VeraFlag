@@ -117,7 +117,7 @@ public class ProjectEnvironmentController(VeraFlagDbContext dbContext) : Control
 
         ProjectEnvironment env = new()
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             TenantId = project.TenantId,
             ProjectId = project.Id,
             Name = req.Name.Trim(),
@@ -131,7 +131,7 @@ public class ProjectEnvironmentController(VeraFlagDbContext dbContext) : Control
         {
             _dbContext.FeatureFlagEnvironmentValues.Add(new FeatureFlagEnvironmentValue
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.CreateVersion7(),
                 TenantId = project.TenantId,
                 FeatureFlagId = flag.Id,
                 ProjectEnvironmentId = env.Id,

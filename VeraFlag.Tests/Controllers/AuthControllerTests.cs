@@ -2,8 +2,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Moq;
-using System;
-using System.Threading.Tasks;
 using VeraFlag.Domain.Entities;
 using VeraFlag.Infrastructure.Data;
 using VeraFlag.Infrastructure.Interfaces;
@@ -44,7 +42,7 @@ public class AuthControllerTests
     }
 
     [Fact]
-    public async Task Login_ReturnsOk_WhenEmailAndPasswordAreValid()
+    public async Task LoginReturnsOkWhenEmailAndPasswordAreValid()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid tenantId) = CreateDbContext();
@@ -95,7 +93,7 @@ public class AuthControllerTests
     }
 
     [Fact]
-    public async Task Login_ReturnsOk_WhenUsernameAndPasswordAreValid()
+    public async Task LoginReturnsOkWhenUsernameAndPasswordAreValid()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid tenantId) = CreateDbContext();
@@ -140,7 +138,7 @@ public class AuthControllerTests
     }
 
     [Fact]
-    public async Task Login_ReturnsUnauthorized_WhenPasswordIsIncorrect()
+    public async Task LoginReturnsUnauthorizedWhenPasswordIsIncorrect()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid tenantId) = CreateDbContext();
@@ -179,7 +177,7 @@ public class AuthControllerTests
     }
 
     [Fact]
-    public async Task Login_ReturnsUnauthorized_WhenUserNotFound()
+    public async Task LoginReturnsUnauthorizedWhenUserNotFound()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid _) = CreateDbContext();
@@ -203,7 +201,7 @@ public class AuthControllerTests
     }
 
     [Fact]
-    public async Task Login_ReturnsUnauthorized_WhenUserIsInactive()
+    public async Task LoginReturnsUnauthorizedWhenUserIsInactive()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid tenantId) = CreateDbContext();
@@ -242,7 +240,7 @@ public class AuthControllerTests
     }
 
     [Fact]
-    public async Task RefreshToken_ReturnsUnauthorized_WhenTokenIsMissing()
+    public async Task RefreshTokenReturnsUnauthorizedWhenTokenIsMissing()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid _) = CreateDbContext();
@@ -265,7 +263,7 @@ public class AuthControllerTests
     }
 
     [Fact]
-    public void Logout_ReturnsOk_AndClearsCookie()
+    public void LogoutReturnsOkAndClearsCookie()
     {
         // Arrange
         (VeraFlagDbContext dbContext, Guid _) = CreateDbContext();
@@ -281,5 +279,50 @@ public class AuthControllerTests
         ApiResponse<string> apiResponse = Assert.IsType<ApiResponse<string>>(okResult.Value);
         Assert.True(apiResponse.Success);
         Assert.Equal("Successfully logged out.", apiResponse.Payload);
+    }
+
+    [Fact]
+    public async Task LoginReturnsOkWhenInputEmailHasMixedCase()
+    {
+        // Arrange
+        (VeraFlagDbContext dbContext, Guid tenantId) = CreateDbContext();
+
+        User user = new()
+        {
+            Id = Guid.CreateVersion7(),
+            TenantId = tenantId,
+            FirstName = "John",
+            LastName = "Doe",
+            Email = "john.doe@example.com",
+            Username = "johndoe",
+            PasswordHash = "HashedPassword123!",
+            Role = "Owner",
+            IsActive = true
+        };
+
+        dbContext.Users.Add(user);
+        await dbContext.SaveChangesWithoutGuardAsync();
+
+        Mock<IAuthService> authServiceMock = new();
+        authServiceMock.Setup(a => a.VerifyPassword(It.IsAny<User>(), "Password123!")).Returns(true);
+        authServiceMock.Setup(a => a.GenerateJwtToken(It.IsAny<User>())).Returns(("SampleJwtTokenString", 900));
+        authServiceMock.Setup(a => a.GenerateRefreshToken()).Returns("SampleRefreshTokenString");
+
+        AuthController controller = CreateController(dbContext, authServiceMock.Object);
+        LoginRequest request = new()
+        {
+            EmailOrUsername = "  JOHN.DOE@EXAMPLE.COM  ",
+            Password = "Password123!"
+        };
+
+        // Act
+        IActionResult result = await controller.Login(request);
+
+        // Assert
+        OkObjectResult okResult = Assert.IsType<OkObjectResult>(result);
+        ApiResponse<AuthResponse> apiResponse = Assert.IsType<ApiResponse<AuthResponse>>(okResult.Value);
+        Assert.True(apiResponse.Success);
+        Assert.NotNull(apiResponse.Payload);
+        Assert.Equal("john.doe@example.com", apiResponse.Payload.User.Email);
     }
 }

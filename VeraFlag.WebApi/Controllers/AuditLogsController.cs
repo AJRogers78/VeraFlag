@@ -82,7 +82,7 @@ public class AuditLogsController(VeraFlagDbContext dbContext) : ControllerBase
     // =============================================
     // GET: Get Single Audit Log Details
     // =============================================
-    [HttpGet("(id:guid)")]
+    [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetAuditLogById([FromRoute] Guid id)
     {
         AuditLogs? log = await _dbContext.AuditLogs

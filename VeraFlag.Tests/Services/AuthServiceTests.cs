@@ -1,9 +1,6 @@
-using Microsoft.Extensions.Configuration;
-using System;
-using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
-using System.Linq;
 using System.Security.Claims;
+using Microsoft.Extensions.Configuration;
 using VeraFlag.Domain.Entities;
 using VeraFlag.Infrastructure.Services;
 using Xunit;
@@ -28,7 +25,7 @@ public class AuthServiceTests
     }
 
     [Fact]
-    public void HashPassword_ReturnsValidHashString()
+    public void HashPasswordReturnsValidHashString()
     {
         // Arrange
         IConfiguration config = CreateConfiguration();
@@ -49,7 +46,7 @@ public class AuthServiceTests
     }
 
     [Fact]
-    public void VerifyPassword_ReturnsTrue_WhenPasswordMatches()
+    public void VerifyPasswordReturnsTrueWhenPasswordMatches()
     {
         // Arrange
         IConfiguration config = CreateConfiguration();
@@ -72,7 +69,7 @@ public class AuthServiceTests
     }
 
     [Fact]
-    public void VerifyPassword_ReturnsFalse_WhenPasswordIsIncorrect()
+    public void VerifyPasswordReturnsFalseWhenPasswordIsIncorrect()
     {
         // Arrange
         IConfiguration config = CreateConfiguration();
@@ -95,7 +92,7 @@ public class AuthServiceTests
     }
 
     [Fact]
-    public void GenerateJwtToken_ReturnsTokenAndExpiration_WithUserClaims()
+    public void GenerateJwtTokenReturnsTokenAndExpirationWithUserClaims()
     {
         // Arrange
         IConfiguration config = CreateConfiguration();
@@ -139,7 +136,7 @@ public class AuthServiceTests
     }
 
     [Fact]
-    public void GenerateJwtToken_ThrowsInvalidOperationException_WhenJwtSecretMissing()
+    public void GenerateJwtTokenThrowsInvalidOperationExceptionWhenJwtSecretMissing()
     {
         // Arrange
         IConfiguration config = CreateConfiguration(secret: null);
@@ -159,7 +156,7 @@ public class AuthServiceTests
     }
 
     [Fact]
-    public void GenerateRefreshToken_ReturnsNonEmptyBase64String()
+    public void GenerateRefreshTokenReturnsNonEmptyBase64String()
     {
         // Arrange
         IConfiguration config = CreateConfiguration();
@@ -172,5 +169,40 @@ public class AuthServiceTests
         Assert.False(string.IsNullOrWhiteSpace(refreshToken));
         byte[] buffer = Convert.FromBase64String(refreshToken);
         Assert.Equal(64, buffer.Length);
+    }
+
+    [Fact]
+    public void GenerateJwtTokenUsesInjectedTimeProviderForTokenExpiration()
+    {
+        // Arrange
+        DateTimeOffset fixedUtcNow = new(2026, 6, 15, 12, 0, 0, TimeSpan.Zero);
+        FixedTimeProvider fakeTimeProvider = new(fixedUtcNow);
+        IConfiguration config = CreateConfiguration(expiration: "45");
+        AuthService authService = new(config, fakeTimeProvider);
+
+        User user = new()
+        {
+            Id = Guid.CreateVersion7(),
+            TenantId = Guid.CreateVersion7(),
+            Email = "time@veraflag.com",
+            Username = "timeuser",
+            Role = "Developer"
+        };
+
+        // Act
+        (string token, int expiresIn) = authService.GenerateJwtToken(user);
+
+        // Assert
+        Assert.Equal(2700, expiresIn);
+        JwtSecurityTokenHandler handler = new();
+        JwtSecurityToken jwtToken = handler.ReadJwtToken(token);
+        Assert.Equal(fixedUtcNow.UtcDateTime.AddMinutes(45), jwtToken.ValidTo);
+    }
+
+    private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
+    {
+        private readonly DateTimeOffset _utcNow = utcNow;
+
+        public override DateTimeOffset GetUtcNow() => _utcNow;
     }
 }

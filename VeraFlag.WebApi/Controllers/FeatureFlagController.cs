@@ -1,18 +1,24 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using VeraFlag.Domain.Entities;
 using VeraFlag.Infrastructure.Data;
 using VeraFlag.WebApi.DTOs;
+using VeraFlag.WebApi.Hubs;
 
 namespace VeraFlag.WebApi.Controllers;
 
 [ApiController]
 [Route("api/projects/{projectId:guid}/[controller]")]
 [Authorize(Policy = "RequireMember")]
-public class FeatureFlagsController(VeraFlagDbContext dbContext) : ControllerBase
+public class FeatureFlagsController(
+    VeraFlagDbContext dbContext,
+    IHubContext<FlagHub, IFlagUpdateClient> hubContext
+) : ControllerBase
 {
     private readonly VeraFlagDbContext _dbContext = dbContext;
+    private readonly IHubContext<FlagHub, IFlagUpdateClient> _hubContext = hubContext;
 
     // ===============================================
     // GET: List All Flags for a Project
@@ -103,7 +109,7 @@ public class FeatureFlagsController(VeraFlagDbContext dbContext) : ControllerBas
 
         FeatureFlag flag = new()
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             TenantId = project.TenantId,
             ProjectId = project.Id,
             Key = cleanKey,
@@ -118,7 +124,7 @@ public class FeatureFlagsController(VeraFlagDbContext dbContext) : ControllerBas
         {
             flag.EnvironmentValues.Add(new FeatureFlagEnvironmentValue
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.CreateVersion7(),
                 TenantId = project.TenantId,
                 FeatureFlagId = flag.Id,
                 ProjectEnvironmentId = env.Id,
@@ -223,7 +229,7 @@ public class FeatureFlagsController(VeraFlagDbContext dbContext) : ControllerBas
             // INSERT (if environment value record was missing)
             envValue = new FeatureFlagEnvironmentValue
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.CreateVersion7(),
                 TenantId = flag.TenantId,
                 FeatureFlagId = flag.Id,
                 ProjectEnvironmentId = env.Id,
@@ -238,6 +244,15 @@ public class FeatureFlagsController(VeraFlagDbContext dbContext) : ControllerBas
 
         await _dbContext.SaveChangesAsync();
 
+        // Broadcast update in real time to all connected Next.js dashboards
+        string groupName = $"tenant:{flag.TenantId}:env:{environmentId}";
+        await _hubContext.Clients.Group(groupName).OnFlagUpdated(
+            environmentId: environmentId,
+            flagKey: flag.Key,
+            isEnabled: req.IsEnabled,
+            value: req.Value
+        );
+
         return Ok(new ApiResponse<string>
         {
             Success = true,
@@ -248,7 +263,7 @@ public class FeatureFlagsController(VeraFlagDbContext dbContext) : ControllerBas
     // ============================================
     // DELETE: Delete Flag
     // ============================================
-    [HttpDelete("/{id:guid}")]
+    [HttpDelete("{id:guid}")]
     [Authorize(Policy = "RequireDeveloper")]
     public async Task<IActionResult> DeleteFlag([FromRoute] Guid projectId, [FromRoute] Guid id)
     {

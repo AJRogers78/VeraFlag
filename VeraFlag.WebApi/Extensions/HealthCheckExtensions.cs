@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace VeraFlag.WebApi.Extensions;
 
@@ -11,34 +12,48 @@ public static class HealthCheckExtensions
         WriteIndented = true
     };
 
-    public static WebApplication MapApplicationHealthChecks(this WebApplication app)
+    private sealed record PingResponse(string Status, DateTime Timestamp);
+
+    private sealed record HealthCheckEntryResponse(
+        string Dependency,
+        string Status,
+        double DurationMs,
+        string? Error);
+
+    private sealed record HealthCheckResponse(
+        string Status,
+        double TotalDurationMs,
+        IEnumerable<HealthCheckEntryResponse> Entries);
+
+    extension(WebApplication app)
     {
-        app.MapGet("/ping", () => Results.Ok(new { status = "pong", timestamp = DateTime.UtcNow }))
-            .AllowAnonymous();
-
-        app.MapHealthChecks("/health", new HealthCheckOptions
+        public WebApplication MapApplicationHealthChecks()
         {
-            AllowCachingResponses = false,
-            ResponseWriter = async (context, report) =>
+            app.MapGet("/ping", (TimeProvider timeProvider) =>
+                Results.Ok(new PingResponse("pong", timeProvider.GetUtcNow().UtcDateTime)))
+                .AllowAnonymous();
+
+            app.MapHealthChecks("/health", new HealthCheckOptions
             {
-                context.Response.ContentType = "application/json";
-
-                var payload = new
+                AllowCachingResponses = false,
+                ResponseWriter = async (context, report) =>
                 {
-                    status = report.Status.ToString(),
-                    totalDurationMs = report.TotalDuration.TotalMilliseconds,
-                    entries = report.Entries.Select(e => new
-                    {
-                        dependency = e.Key,
-                        status = e.Value.Duration.TotalMicroseconds,
-                        error = e.Value.Exception?.Message
-                    })
-                };
+                    context.Response.ContentType = "application/json";
 
-                await context.Response.WriteAsync(JsonSerializer.Serialize(payload, JsonOptions));
-            }
-        }).AllowAnonymous();
+                    HealthCheckResponse payload = new(
+                        Status: report.Status.ToString(),
+                        TotalDurationMs: report.TotalDuration.TotalMilliseconds,
+                        Entries: report.Entries.Select(e => new HealthCheckEntryResponse(
+                            Dependency: e.Key,
+                            Status: e.Value.Status.ToString(),
+                            DurationMs: e.Value.Duration.TotalMilliseconds,
+                            Error: e.Value.Exception?.Message)));
 
-        return app;
+                    await context.Response.WriteAsync(JsonSerializer.Serialize(payload, JsonOptions));
+                }
+            }).AllowAnonymous();
+
+            return app;
+        }
     }
 }
