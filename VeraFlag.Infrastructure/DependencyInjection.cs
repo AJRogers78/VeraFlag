@@ -30,7 +30,7 @@ public static class DependencyInjection
             services.AddScoped<IAuthService, AuthService>();
 
             // Database Context
-            services.AddDbContext<VeraFlagDbContext>((IServiceProvider sp, DbContextOptionsBuilder options) =>
+            services.AddDbContext<VeraFlagDbContext>((sp, options) =>
             {
                 options.UseNpgsql(connectionString);
                 options.AddInterceptors(sp.GetRequiredService<AuditInterceptor>());
